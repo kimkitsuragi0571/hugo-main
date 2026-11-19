@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="474" height="265" viewBox="0 0 474 265" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#078690"/>
+      <stop offset=".32" stop-color="#018392"/>
+      <stop offset=".50" stop-color="#01758d"/>
+      <stop offset=".62" stop-color="#016b88"/>
+      <stop offset=".72" stop-color="#01637e"/>
+      <stop offset=".80" stop-color="#033c65"/>
+      <stop offset=".85" stop-color="#001b4f"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3037"/>
+      <stop offset="1" stop-color="#171b20"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 夜空 -->
+  <rect width="474" height="265" fill="url(#sky)"/>
+
+  <!-- 远山(反相后的青) -->
+  <path fill="#30b7a9" d="M0 146 L8 151 L16 149 L24 157 L32 160 L40 167 L48 168 L56 172 L64 178 L72 195 L80 198 L88 199 L96 201 L104 206 L112 204 L120 212 L128 219 L136 221 L144 225 L0 225 Z"/>
+
+  <!-- 小岛(反相后的灰紫) -->
+  <path fill="#999a87" d="M144 225 L152 212 L160 209 L168 198 L176 205 L184 213 L192 218 L200 223 L208 225 Z"/>
+
+  <!-- 水面:深灰 -->
+  <rect y="225" width="474" height="40" fill="url(#water)"/>
+</svg>

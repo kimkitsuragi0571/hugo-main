@@ -24,15 +24,21 @@
   --a-hover:#111a2e;
 }
 
-/* 覆盖旧背景图,统一用纯色 + 极淡点阵背景 */
+/* 背景:纯色 + 水墨固定层(见 .bg-ink) */
 body{
   background-color:var(--a-bg) !important;
-  background-image:radial-gradient(rgba(15,23,42,.045) 1px,transparent 1px);
-  background-size:24px 24px;
 }
-[data-scheme="dark"] body{
-  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);
+
+/* 水墨背景层:浅色=淡墨,深色=负片反转 */
+.bg-ink{
+  position:fixed;inset:0;z-index:-1;
+  background:url("/images/ink.svg") center/cover no-repeat;
+  opacity:1;
+  pointer-events:none;
+  filter:blur(5px);
+  transform:scale(1.04);
 }
+[data-scheme="dark"] .bg-ink{background-image:url("/images/ink-dark.svg");filter:blur(5px);}
 
 /* 内容不足一屏时,让 .app 撑满、页脚贴底 */
 body{display:flex;flex-direction:column;min-height:100vh;}
@@ -45,23 +51,26 @@ body{display:flex;flex-direction:column;min-height:100vh;}
   align-items:stretch;
   max-width:1480px;
   margin:0;
-  background:var(--a-bg);
+  background:transparent;
   color:var(--a-text);
   line-height:1.65;
   -webkit-font-smoothing:antialiased;
 }
 .app .app-left{
-  background:var(--a-side);
+  background:color-mix(in srgb,var(--a-side) 52%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+  backdrop-filter:blur(18px) saturate(150%);
+  border-right:1px solid color-mix(in srgb,var(--a-text) 8%,transparent);
   padding:22px 14px 120px 12px;
   min-width:0;
 }
 .app .app-main{
-  background:var(--a-bg);
+  background:color-mix(in srgb,var(--a-bg) 74%,transparent);
   padding:32px 40px 120px 36px;
   min-width:0;
 }
 .app .app-right{
-  background:var(--a-bg);
+  background:color-mix(in srgb,var(--a-bg) 74%,transparent);
   padding:32px 24px 120px 0;
   min-width:0;
 }
