@@ -1,0 +1,72 @@
+.wave-background {
+  --water-light: #fafafa;
+  --water-dark: #bebebe;
+  --wave-crest: #fcfcfc;
+  --wave-shadow: #252525;
+  --ripple-light: #fff;
+  --ripple-dark: #3a3a3a;
+  --leaf-light: #777;
+  --leaf-dark: #333;
+  --leaf-vein: #4d4d4d;
+
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+[data-scheme="dark"] .wave-background {
+  --water-light: #404040;
+  --water-dark: #080808;
+  --wave-crest: #b1b1b1;
+  --wave-shadow: #050505;
+  --ripple-light: #ddd;
+  --ripple-dark: #080808;
+  --leaf-light: #d8d8d8;
+  --leaf-dark: #797979;
+  --leaf-vein: #adadad;
+}
+
+.wave-ribbons {
+  animation: wave-drift 24s ease-in-out infinite alternate;
+}
+
+.wave-leaf {
+  transform-box: view-box;
+  offset-path: var(--drift-route);
+  offset-anchor: 0 0;
+  offset-distance: var(--drift-start);
+  offset-rotate: auto var(--drift-angle);
+  animation: leaf-drift var(--drift-duration) var(--drift-delay) linear infinite;
+}
+
+.wave-leaf-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: leaf-sway var(--sway-duration) var(--drift-delay) ease-in-out infinite alternate;
+}
+
+@keyframes wave-drift {
+  from { transform: translate(-22px, -12px); }
+  to { transform: translate(24px, 14px); }
+}
+
+@keyframes leaf-drift {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+
+@keyframes leaf-sway {
+  from { rotate: -9deg; }
+  to { rotate: 9deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wave-ribbons,
+  .wave-leaf,
+  .wave-leaf-sway {
+    animation: none;
+  }
+}

@@ -24,21 +24,11 @@
   --a-hover:#111a2e;
 }
 
-/* 背景:纯色 + 水墨固定层(见 .bg-ink) */
 body{
   background-color:var(--a-bg) !important;
 }
 
-/* 水墨背景层:浅色=淡墨,深色=负片反转 */
-.bg-ink{
-  position:fixed;inset:0;z-index:-1;
-  background:url("/images/ink.svg") center/cover no-repeat;
-  opacity:1;
-  pointer-events:none;
-  filter:blur(5px);
-  transform:scale(1.04);
-}
-[data-scheme="dark"] .bg-ink{background-image:url("/images/ink-dark.svg");filter:blur(5px);}
+@import "partials/wave-background";
 
 /* 内容不足一屏时,让 .app 撑满、页脚贴底 */
 body{display:flex;flex-direction:column;min-height:100vh;}

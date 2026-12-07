@@ -1,0 +1,65 @@
+<svg class="wave-background" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="wave-water" x2="85%" y2="100%">
+            <stop stop-color="var(--water-light)"/>
+            <stop offset="1" stop-color="var(--water-dark)"/>
+        </linearGradient>
+        <linearGradient id="wave-ribbon" x1="6%" x2="94%" y2="100%">
+            <stop stop-color="var(--wave-shadow)" stop-opacity=".82"/>
+            <stop offset=".46" stop-color="var(--wave-crest)" stop-opacity=".92"/>
+            <stop offset=".60" stop-color="var(--wave-crest)" stop-opacity=".42"/>
+            <stop offset="1" stop-color="var(--wave-shadow)" stop-opacity=".86"/>
+        </linearGradient>
+        <linearGradient id="wave-ribbon-crest" x2="100%" y2="90%">
+            <stop stop-color="var(--wave-crest)" stop-opacity=".12"/>
+            <stop offset=".62" stop-color="var(--wave-crest)" stop-opacity=".94"/>
+            <stop offset="1" stop-color="var(--wave-crest)" stop-opacity=".14"/>
+        </linearGradient>
+        <linearGradient id="wave-leaf-ink" x1="28%" x2="75%" y2="100%">
+            <stop stop-color="var(--leaf-light)"/>
+            <stop offset="1" stop-color="var(--leaf-dark)"/>
+        </linearGradient>
+        <g id="wave-willow-leaf">
+            <path fill="url(#wave-leaf-ink)" d="M-34 4 C-22 -7 -7 -10 7 -8 C20 -6 31 -1 42 7 C27 2 20 3 9 5 C-6 9 -21 12 -34 4Z"/>
+            <path fill="none" stroke="var(--leaf-vein)" stroke-width=".85" stroke-linecap="round" d="M-43 7 Q-38 6 -34 4 Q-6 -4 37 5"/>
+        </g>
+    </defs>
+
+    <rect width="1600" height="1000" fill="url(#wave-water)"/>
+
+    <g class="wave-ribbons">
+        <path fill="url(#wave-ribbon)" opacity=".33" d="M-160 232 C137 70 356 354 653 273 C976 185 1025 -87 1347 12 C1532 69 1630 191 1760 128 L1760 368 C1540 393 1455 210 1244 206 C1055 202 953 355 687 401 C359 458 167 223 -160 438Z"/>
+        <path fill="url(#wave-ribbon)" opacity=".66" d="M-160 497 C168 245 348 519 604 477 C837 437 955 238 1144 305 C1345 377 1422 578 1760 350 L1760 670 C1421 795 1314 524 1092 499 C919 478 819 629 595 634 C322 642 192 463 -160 727Z"/>
+        <path fill="url(#wave-ribbon-crest)" opacity=".57" d="M-160 536 C155 278 374 568 616 499 C836 437 962 300 1146 340 C1341 383 1432 575 1760 399 L1760 547 C1432 684 1326 469 1111 434 C946 407 821 561 619 587 C363 619 157 399 -160 624Z"/>
+        <path fill="url(#wave-ribbon)" opacity=".72" d="M-160 880 C135 588 332 859 620 775 C863 704 1002 575 1237 700 C1424 800 1523 846 1760 650 L1760 1160 H-160Z"/>
+        <path fill="url(#wave-ribbon-crest)" opacity=".42" d="M-160 924 C156 689 348 914 640 803 C875 714 1012 663 1211 762 C1438 875 1542 922 1760 711 L1760 831 C1559 1009 1413 962 1180 856 C987 768 857 823 654 884 C336 978 174 815 -160 1030Z"/>
+
+        <g fill="none" stroke="var(--ripple-light)" stroke-width="1.2" opacity=".53">
+            <path d="M-160 317 C158 91 345 392 656 311 C958 233 1031 12 1280 52 C1485 85 1582 269 1760 192"/>
+            <path d="M-160 552 C166 319 383 571 615 519 C852 465 951 314 1158 367 C1348 417 1460 607 1760 423"/>
+            <path d="M-160 573 C167 345 377 587 617 539 C849 492 946 336 1149 387 C1357 440 1457 634 1760 454"/>
+            <path d="M-160 950 C159 699 339 922 651 811 C882 730 1019 688 1227 792 C1434 898 1574 910 1760 746"/>
+        </g>
+        <g fill="none" stroke="var(--ripple-dark)" stroke-width="1" opacity=".3">
+            <path d="M-160 405 C161 203 354 457 685 377 C947 315 1021 147 1234 167 C1439 185 1551 375 1760 298"/>
+            <path d="M-160 655 C178 435 365 650 612 615 C836 583 940 458 1107 468 C1337 486 1424 731 1760 588"/>
+            <path d="M-160 993 C157 792 336 991 661 869 C884 785 1021 760 1199 843 C1430 950 1555 970 1760 802"/>
+        </g>
+    </g>
+
+    <g class="wave-leaf" opacity=".82" style="--drift-route: path('M-132 240 C310 330 461 128 832 174 C1201 220 1373 366 1732 252'); --drift-duration: 78s; --drift-delay: -31s; --drift-start: 40%; --drift-angle: -20deg; --sway-duration: 5.1s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.76)"/>
+    </g>
+    <g class="wave-leaf" opacity=".89" style="--drift-route: path('M-132 411 C290 320 562 518 880 429 C1183 344 1483 489 1732 410'); --drift-duration: 92s; --drift-delay: -46s; --drift-start: 50%; --drift-angle: 29deg; --sway-duration: 6.8s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(1.13)"/>
+    </g>
+    <g class="wave-leaf" opacity=".70" style="--drift-route: path('M-132 550 C250 642 437 539 748 605 C1091 679 1464 541 1732 628'); --drift-duration: 107s; --drift-delay: -63s; --drift-start: 59%; --drift-angle: 69deg; --sway-duration: 5.7s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.67)"/>
+    </g>
+    <g class="wave-leaf" opacity=".77" style="--drift-route: path('M-132 765 C331 888 520 687 879 762 C1171 823 1428 705 1732 787'); --drift-duration: 85s; --drift-delay: -17s; --drift-start: 20%; --drift-angle: -27deg; --sway-duration: 7.2s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.96)"/>
+    </g>
+    <g class="wave-leaf" opacity=".64" style="--drift-route: path('M-132 850 C252 779 568 963 853 872 C1187 777 1457 982 1732 900'); --drift-duration: 104s; --drift-delay: -82s; --drift-start: 79%; --drift-angle: -52deg; --sway-duration: 6.3s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.56)"/>
+    </g>
+</svg>
