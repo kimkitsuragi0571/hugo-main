@@ -1,6 +1,10 @@
 {{- $scope := default "homepage" .Scope -}}
 {{- $context := .Context -}}
 <aside class="app-right">
+  {{ $art := partialCached "app/artwork.html" $context }}
+  <div class="comic-detail">
+    <img src="{{ $art.eye.RelPermalink }}" width="{{ $art.eye.Width }}" height="{{ $art.eye.Height }}" alt="">
+  </div>
   {{- if eq $scope "page" -}}
     {{- with $context.TableOfContents -}}
       <div class="app-block">
@@ -32,16 +36,6 @@
     {{- $searchURL := "/search/" | relLangURL -}}
     {{- if $search -}}{{- $searchURL = $search.RelPermalink -}}{{- end -}}
 
-    {{- if not (and (eq $context.Kind "taxonomy") (eq $context.Data.Plural "categories")) -}}
-    <div class="app-block">
-      <div class="app-bh">搜索</div>
-      <form class="app-search" action="{{ $searchURL }}" method="get">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="text" name="keyword" placeholder="搜索文章…">
-      </form>
-    </div>
-    {{- end -}}
-
     <div class="app-block">
       <div class="app-bh">标签</div>
       <div class="app-tags">
@@ -51,6 +45,15 @@
       </div>
       <a class="app-tags-more" href="{{ "/tags/" | relLangURL }}">全部标签 →</a>
     </div>
+
+    {{- if not (and (eq $context.Kind "taxonomy") (eq $context.Data.Plural "categories")) -}}
+    <div class="app-block">
+      <form class="app-search" action="{{ $searchURL }}" method="get" role="search">
+        <input type="search" name="keyword" placeholder="搜索文章…" aria-label="搜索文章" required>
+        <button type="submit" aria-label="搜索">{{ partial "helper/icon" "search" }}</button>
+      </form>
+    </div>
+    {{- end -}}
 
     {{- $archPages := where $context.Site.RegularPages "Type" "in" $context.Site.Params.mainSections -}}
     <div class="app-block">

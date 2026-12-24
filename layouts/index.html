@@ -1,8 +1,16 @@
+{{ define "cover" }}
+    {{ $art := partialCached "app/artwork.html" . }}
+    <div class="comic-hero">
+        <img src="{{ $art.cover.RelPermalink }}" width="{{ $art.cover.Width }}" height="{{ $art.cover.Height }}" alt="{{ .Site.Title }} · 初代奥特曼与巨兽在城市上空对峙" fetchpriority="high">
+    </div>
+{{ end }}
+
 {{ define "main" }}
     {{- $pages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections -}}
     {{- $filtered := where $pages "Params.hidden" "!=" true -}}
     {{- $pag := .Paginate $filtered -}}
 
+    <h1 class="comic-heading">最新文章</h1>
     <div class="app-list">
         {{- range $pag.Pages -}}
             {{ partial "app/post-row" . }}

@@ -5,10 +5,10 @@
     {{- end -}}
 {{ end }}
 {{ define "main" }}
+<h1 class="comic-heading">{{ .Title }}</h1>
 <form action="{{ .RelPermalink }}" class="search-form"{{ with .OutputFormats.Get "json" -}} data-json="{{ .RelPermalink }}"{{- end }}>
     <p>
-        <label>{{ T "search.title" }}</label>
-        <input name="keyword" placeholder="{{ T `search.placeholder` }}" />
+        <input name="keyword" type="search" aria-label="{{ T `search.title` }}" placeholder="{{ T `search.placeholder` }}" />
     </p>
 
     <button title="{{ T `search.title` }}">

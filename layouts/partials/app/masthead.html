@@ -1,0 +1,19 @@
+<header class="comic-masthead">
+    <a class="app-name" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+    <nav class="app-menu" aria-label="主导航">
+        <a href="{{ .Site.Home.RelPermalink }}" {{ if .IsHome }}aria-current="page"{{ end }}>首页</a>
+        <a href="{{ "archives/" | relLangURL }}" {{ if eq .Layout "archives" }}aria-current="page"{{ end }}>归档</a>
+        <a href="{{ "categories/" | relLangURL }}" {{ if eq .Section "categories" }}aria-current="page"{{ end }}>分类</a>
+        <a href="{{ "about/" | relLangURL }}" {{ if eq .Slug "about" }}aria-current="page"{{ end }}>关于</a>
+    </nav>
+    <div class="comic-actions">
+        <a href="{{ "search/" | relLangURL }}" aria-label="搜索文章">{{ partial "helper/icon" "search" }}</a>
+        {{ if .Site.Params.colorScheme.toggle }}
+        <button id="dark-mode-toggle" type="button" aria-label="切换深浅色模式">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+                <path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22Zm0 3a8 8 0 0 0 0 16Z"/>
+            </svg>
+        </button>
+        {{ end }}
+    </div>
+</header>

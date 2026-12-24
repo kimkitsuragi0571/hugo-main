@@ -298,15 +298,6 @@ button,
 .article-list--compact {
     overflow: visible !important;
 }
-.article-list--compact article {
-    transition: transform 0.2s ease-out !important;
-    -webkit-font-smoothing: antialiased !important;
-    will-change: transform !important;
-}
-.article-list--compact article:hover {
-    transform: scale(1.05,1.05) !important;
-    z-index: 4 !important;
-}
 
 .article-list--tile article {
   transition: transform 0.2s ease-out !important;
@@ -408,17 +399,12 @@ p > img { display:block !important;margin:0 auto !important;max-width:100% !impo
 /* --------------------- 鼠标悬停，超链接的显示 ------------------- */
 a {
   text-decoration: none !important;
-  color: var(--accent-color) !important;
-
-  &:hover {
-    color: var(--accent-color-darker) !important;
-  }
 
   &.link {
     font-weight: 800 !important;
     padding: 0 2px !important;
     cursor: pointer !important;
-    color: #000 !important;
+    color: var(--a-text);
     text-decoration: none !important;
     box-shadow: 0px -2px 0px rgba(var(--link-background-color), var(--link-background-opacity-hover)) inset !important;
     transition: all 0.3s ease !important;
@@ -498,22 +484,6 @@ $image-scale:1.2;
 .article-category a, .article-tags a { border-radius:11px !important; }
 .article-list article .article-image { position:relative !important;overflow:hidden !important; }
 .article-list article .article-image img:hover { transform:scale($image-scale) !important; }
-
-// =====================================================
-// --------------- 文章内部-页脚-相关文章样式 (提速✅) ---------------
-// =====================================================
-.article-list--compact article > a {
-  transition:transform 0.2s ease-out !important;
-}
-.article-list--compact article > a:hover {
-  transform:scale(1.03,1.03) !important;overflow:visible !important;
-}
-
-// =====================================================
-// --------------- MacOS 风格代码块 + 浅色模式最新配色 ---------------
-// =====================================================
-[data-scheme="light"] .article-content .highlight { background-color:#fdf4eb !important; }
-[data-scheme="light"] .chroma { color:#ff6f00 !important;background-color:#fcf0e4cc !important; }
 
 // =====================================================
 // --------------- 代码块按钮相关样式 ---------------
@@ -654,5 +624,5 @@ div.loaded div.spinner-box {
   100% { transform: rotate(-315deg); }
 }
 
-// ===== 新版三栏界面(2026 重做)=====
+// 站点版式
 @import "app.scss";

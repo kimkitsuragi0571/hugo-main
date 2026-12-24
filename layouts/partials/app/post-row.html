@@ -1,10 +1,13 @@
 <article class="app-item">
     <a class="app-item-main" href="{{ .RelPermalink }}">
-        <div class="app-item-t">{{ .Title }}</div>
-        {{- with .Summary -}}<div class="app-item-e">{{ . | plainify | truncate 90 }}</div>{{- end -}}
         <div class="app-item-m">
-            <span>{{ .Date.Format "2006-01-02" }}</span>
-            {{- with .Params.categories -}}<span class="app-dot"></span><span>{{ index . 0 }}</span>{{- end -}}
+            {{ with .Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2006.01.02" }}</time>{{ end }}
+            {{ with .Params.categories }}<span>{{ index . 0 }}</span>{{ end }}
         </div>
+        <div class="app-item-copy">
+            <h2 class="app-item-t">{{ .Title }}</h2>
+            {{ with .Summary }}<div class="app-item-e">{{ . | plainify | truncate 90 }}</div>{{ end }}
+        </div>
+        <span class="comic-arrow" aria-hidden="true">→</span>
     </a>
 </article>

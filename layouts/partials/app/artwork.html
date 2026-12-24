@@ -1,0 +1,5 @@
+{{/* 从选定的 1586 × 992 稿件中取出插画，网页文字由各页面自行排版。 */}}
+{{ $art := resources.Get "img/ibn5100-pop-art.png" }}
+{{ $cover := ($art.Crop "1586x643 Top").Crop "1586x579 Bottom jpg q94" }}
+{{ $eye := ($art.Crop "440x326 BottomRight").Crop "424x165 TopLeft jpg q94" }}
+{{ return (dict "cover" $cover "eye" $eye) }}

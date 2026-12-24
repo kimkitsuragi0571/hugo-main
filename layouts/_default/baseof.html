@@ -6,16 +6,16 @@
     </head>
     <body class="{{ block `body-class` . }}{{ end }}">
         {{- partial "head/colorScheme" . -}}
-        {{- partial "background/waves.html" . -}}
         <div class="read-progress" aria-hidden="true"></div>
-        <div class="app">
-            {{- block "left-sidebar" . -}}
-                {{ partial "sidebar/left.html" . }}
-            {{- end -}}
-            <main class="app-main">
-                {{- block "main" . }}{{- end }}
-            </main>
-            {{- block "right-sidebar" . -}}{{ end }}
+        <div class="comic-page">
+            {{ partial "app/masthead.html" . }}
+            {{ block "cover" . }}{{ end }}
+            <div class="app">
+                <main class="app-main">
+                    {{- block "main" . }}{{- end }}
+                </main>
+                {{- block "right-sidebar" . -}}{{ end }}
+            </div>
         </div>
         {{ partial "footer/include.html" . }}
         {{ partial "footer/footer.html" . }}

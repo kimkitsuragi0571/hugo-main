@@ -1,8 +1,8 @@
 {{ define "main" }}
     {{ if and (eq .Kind "taxonomy") (eq .Data.Plural "categories") }}
+        <h1 class="comic-heading">{{ .Title }}</h1>
         {{ partial "app/category-search" . }}
-    {{ end }}
-    {{ if not (and (eq .Kind "taxonomy") (eq .Data.Plural "categories")) }}
+    {{ else }}
     <div class="app-pagehead">
         <div class="app-kicker">{{ if or (eq .Kind "taxonomy") (eq .Kind "term") }}{{ if eq .Data.Plural "tags" }}标签{{ else }}分类{{ end }}{{ else }}{{ with .Section }}{{ . }}{{ else }}列表{{ end }}{{ end }}</div>
         <h1>{{ .Title }}</h1>

@@ -1,0 +1,25 @@
+  <div class="app-profile">
+    {{- $avatarURL := "" -}}
+    {{- with .Site.Params.sidebar.avatar -}}
+      {{- if .enabled -}}
+        {{- if .local -}}
+          {{- with resources.Get .src -}}{{- $avatarURL = (.Resize "64x").RelPermalink -}}{{- end -}}
+        {{- else -}}
+          {{- $avatarURL = .src -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    <a class="app-avatar" href="{{ .Site.Home.RelPermalink }}">
+      {{- if $avatarURL -}}<img src="{{ $avatarURL }}" alt="{{ .Site.Title }} 首页">{{- else -}}K{{- end -}}
+    </a>
+  </div>
+
+  {{- with .Site.Menus.social -}}
+  <div class="app-social">
+    {{- range . -}}
+      <a href="{{ .URL }}" title="{{ .Name }}" aria-label="{{ .Name }}" {{ if eq (default true .Params.newTab) true }}target="_blank" rel="me noopener"{{ end }}>
+        {{- with .Params.icon -}}{{ partial "helper/icon" . }}{{- else -}}{{ .Name }}{{- end -}}
+      </a>
+    {{- end -}}
+  </div>
+  {{- end -}}
