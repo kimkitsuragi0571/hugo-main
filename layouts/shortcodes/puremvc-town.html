@@ -1,0 +1,48 @@
+{{- $url := "demos/puremvc-town/" | relURL -}}
+<div class="puremvc-town">
+    <a href="{{ $url }}" target="_blank" rel="noopener">单独打开通知小镇 ↗</a>
+    <iframe src="{{ $url }}" title="PureMVC 通知小镇互动演示" loading="lazy" width="100%" height="940"></iframe>
+    <script>
+    (() => {
+        const frame = document.currentScript.previousElementSibling;
+        frame.addEventListener('load', () => {
+            const doc = frame.contentDocument;
+            if (!doc) return;
+
+            // 内嵌时省去返回当前文章的链接，代码示例直接跳到本文对应章节。
+            doc.querySelectorAll('nav a, #mobileBlog').forEach(link => link.remove());
+            doc.addEventListener('click', event => {
+                const link = event.target.closest('.copy a[href*="#"]');
+                if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                if (!document.getElementById(decodeURIComponent(link.hash.slice(1)))) return;
+                event.preventDefault();
+                doc.querySelector('dialog[open]')?.close();
+                location.hash = link.hash;
+            });
+
+            // 手机文章的可用宽度比独立页面更窄，给小测和重置按钮留出位置。
+            const style = doc.createElement('style');
+            style.textContent = `
+                body { display: flow-root; }
+                @media (max-width: 320px) {
+                    header .logo { display: none; }
+                    h1 { font-size: 18px; }
+                    #chapters { gap: 3px; }
+                    .chapter { padding-inline: 0; font-size: 11px; }
+                    .panels { padding: 10px 6px; gap: 6px; }
+                    .data { padding-inline: 6px; }
+                    .data .row svg { display: none; }
+                    .panels .box { padding: 6px; }
+                    .panels .box h3, .data h3 { font-size: 13px; }
+                    #dots { gap: 1px; }
+                }`;
+            doc.head.append(style);
+
+            // 随场景切换、文字换行和窗口大小调整，避免内外两层滚动条。
+            new ResizeObserver(() => {
+                frame.height = Math.ceil(doc.body.getBoundingClientRect().height);
+            }).observe(doc.body);
+        });
+    })();
+    </script>
+</div>

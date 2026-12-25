@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PureMVC 通知小镇 · Unity 互动课</title>
+<style>
+:root{--ink:#38291f;--paper:#fffdf5;--yellow:#ffda58;--muted:#786755;--line:2.6px solid var(--ink);--pink:#ffacb5;--blue:#93d6ff;--orange:#ffbb70;--green:#99e1ad}
+*{box-sizing:border-box}
+body{margin:0;background-color:#fff6de;background-image:radial-gradient(#ecdcb8 1.2px,transparent 1.5px);background-size:19px 19px;color:var(--ink);font:16px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+button,a{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:0;background:none;cursor:pointer;padding:0;font-weight:700}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #135792;outline-offset:3px}
+button:disabled{cursor:default;opacity:.44}
+svg{display:block;overflow:visible}
+.ic{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.row,.btn,.tool,.title,.chapter,.hud,.badge,footer,nav{display:flex;align-items:center;gap:9px}
+.row,footer,.hud{justify-content:space-between}
+.btn,.tool,.chapter,.badge{justify-content:center;white-space:nowrap}
+header{border-bottom:var(--line);background:#fffcf0}
+.wrap{margin:auto;width:min(1190px,93%)}
+header .wrap{height:83px}
+h1,h2,h3,p{margin:0}
+h1{font-weight:1000;letter-spacing:-1px;font-size:clamp(22px,2.3vw,32px);line-height:1.1;-webkit-text-stroke:.7px;white-space:nowrap}
+h1 b{font-family:"Arial Rounded MT Bold","Trebuchet MS",sans-serif;font-weight:1000;letter-spacing:-1.6px;font-size:1.1em}
+.logo{width:65px;transform:rotate(-9deg)}
+.brand{display:flex;align-items:center;gap:13px}
+.tool{padding:8px 12px;border-radius:13px;font-size:15px}
+.tool:hover,footer a:hover{background:#ffedb6}
+.tool .ic{width:25px;height:25px}
+nav{gap:14px}
+nav a{border-left:2px dashed #d7cbb1;padding-left:23px!important;border-radius:0!important}
+.chapters{margin:28px 0 21px}
+#chapters{display:flex;gap:14px}
+.chapter,.btn{line-height:1.25;border:2.3px solid;border-radius:14px;background:var(--paper);box-shadow:0 3px 0 var(--ink);padding:11px 18px;transition:transform .15s,box-shadow .15s}
+.chapter{font-size:16px;padding:10px 19px;gap:10px}
+.chapter .ic{width:25px;height:25px}
+.chapter[aria-pressed=true],.primary{background:var(--yellow)}
+.chapter[aria-pressed=true]{box-shadow:inset 0 -4px #ffb835,0 3px 0 var(--ink)}
+:is(.btn,.chapter):enabled:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink)}
+:is(.btn,.chapter):enabled:active{transform:translateY(2px);box-shadow:0 1px 0}
+#reset{color:#69523b}
+#reset .ic{width:21px}
+main{display:grid;grid-template-columns:minmax(0,2.44fr) minmax(310px,1fr);gap:24px}
+.frame{border:3px solid var(--ink);border-radius:24px;background:var(--paper);box-shadow:0 5px 0 var(--ink);overflow:hidden;min-width:0}
+#lesson{display:flex;flex-direction:column}
+.field{position:relative;isolation:isolate;min-height:330px;aspect-ratio:840/364;border-bottom:3px solid;overflow:hidden;background:#a5e2ff}
+.scenery,.paths{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;z-index:-2}
+.paths{z-index:-1}
+.actors{position:absolute;display:flex;inset:0 2.5% 8%;align-items:end}
+.actor{width:25%;display:grid;justify-items:center;position:relative;--color:var(--pink)}
+.actor:nth-child(2){--color:var(--blue)}.actor:nth-child(3){--color:var(--orange)}.actor:nth-child(4){--color:var(--green)}
+.actor .figure{width:77%;max-height:183px;transform-origin:50% 96%;transition:transform .2s;filter:drop-shadow(0 3px 0 #5d721d24)}
+.actor:hover .figure{transform:translateY(-7px) rotate(-4deg)}
+.actor.active .figure{animation:hop .5s ease;filter:drop-shadow(0 0 4px #fff6a8)}
+.actor.active .tag{background:var(--color);box-shadow:0 3px var(--ink),0 0 0 4px #fffbe5}
+.tag{background:#fffdf1;border:2px solid;border-radius:14px;box-shadow:0 3px 0 var(--ink);display:grid;grid-template-columns:auto 1fr;align-items:center;line-height:1.4;gap:6px;font:900 clamp(15px,1.37vw,19px)/1.3 "Trebuchet MS","Segoe UI",sans-serif;padding:5px 11px}
+.tag:before{content:"";width:10px;height:10px;border:1.8px solid var(--ink);border-radius:50%;background:var(--color)}
+.active .tag:before{background:white}
+.job{margin-top:7px;font-size:14px;letter-spacing:1px;font-weight:800}
+#speech{position:absolute;top:7.5%;width:max-content;max-width:91%;border:2.5px solid;border-radius:19px;background:#fffefa;box-shadow:0 3px 0 #38291f22;font-size:clamp(15px,1.42vw,20px);font-weight:800;padding:11px 20px;line-height:1.45;z-index:2;pointer-events:none}
+#speech:before,#speech:after{content:"";position:absolute;left:var(--tip);top:100%;border-top:18px solid var(--ink);border-left:4px solid transparent;border-right:19px solid transparent}
+#speech:after{border-top:15px solid #fffefa;border-left-width:3px;border-right-width:15px;transform:translate(2.5px,-2px)}
+#speech strong{color:#b63e2b}
+#letter{position:absolute;z-index:1;pointer-events:none;width:6%;transform:translate(-50%,-50%) rotate(-10deg);filter:drop-shadow(1px 2px 0 #61360540)}
+@keyframes hop{40%{transform:translateY(-11px) rotate(4deg)}70%{transform:translateY(2px) scale(1.03,.96)}}
+@keyframes pop{from{transform:scale(.91);opacity:.6}}
+@keyframes pulse{50%{transform:translate(-4px,-6px)}}
+@keyframes flow{to{stroke-dashoffset:-27}}
+@keyframes arrive{from{opacity:.25;transform:translateY(5px)}}
+.explain{padding:24px 28px 12px;flex:1}
+.badge{background:#ffdc65;line-height:1.4;padding:4px 11px;border:2px solid;border-radius:10px;font:bold 15px/1.3 "Trebuchet MS",sans-serif}
+h2{font-size:clamp(20px,1.75vw,24px);line-height:1.45;letter-spacing:-.4px}
+#desc{margin-top:12px;line-height:1.85;color:#54402d;font-size:16px;min-height:60px;overflow-wrap:anywhere}
+#desc b,.copy b{background:linear-gradient(transparent 61%,#ffe698 61%);color:var(--ink)}
+#code{font-size:14px;padding:7px 11px;gap:5px;border-radius:10px;border:1.8px solid;background:#f1ebff;box-shadow:0 2px 0}
+#experiment{color:#965009;text-decoration:underline;text-underline-offset:3px;font-size:14px;padding:0 6px}
+.controls{display:flex;align-items:center;gap:12px;padding:18px 28px 23px}
+.controls .btn{min-height:46px;padding:10px 16px}
+#next{min-width:124px}
+#play{margin-right:auto}
+#dots{display:flex;gap:1px;align-items:center;justify-content:center;flex:1}
+#dots button{height:36px;min-width:18px;width:25px;display:grid;place-items:center}
+#dots button:before{content:"";display:block;width:10px;height:10px;border-radius:20px;background:#e6dcc9}
+#dots button.done:before{background:#e7a934}
+#dots button.current:before{width:19px;background:var(--yellow);border:2px solid}
+#dots button:hover:before{background:#ffac4d}
+#game{background:#eee8ff;display:flex;flex-direction:column}
+.hud{padding:14px 21px;border-bottom:var(--line);background:#d3c3ff}
+.hud h2{font-size:20px;letter-spacing:.5px}
+.hud .ic{width:34px;height:30px}
+.lights{display:flex;gap:6px}
+.lights i{width:12px;height:12px;border-radius:50%;border:2px solid;background:#ff928b}
+.lights i:nth-child(2){background:#ffe07e}.lights i:last-child{background:#8bddab}
+.panels{flex:1;display:flex;flex-direction:column;padding:19px;gap:19px;background:radial-gradient(#d8ccfc 1px,transparent 1px);background-size:13px 13px}
+.box{background:#fffdf7;border:2.3px solid;border-radius:16px;padding:15px 16px;box-shadow:0 3px 0 #39271e;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;flex:auto}
+.box h3,.data h3{font-size:17px}
+.en{font:700 13px/1.3 Consolas,monospace;color:#816f61}
+.portrait{background:#ffdf8a;border:2px solid;border-radius:16px;width:70px;aspect-ratio:1;overflow:hidden;flex-shrink:0}
+.hero{display:flex;gap:15px;align-items:center}
+.stats{flex:1;display:grid;gap:3px}
+.stats strong{font-size:22px;line-height:1.4;font-weight:1000;letter-spacing:.5px}
+.level{font-size:14px;border-radius:9px;background:#ffea99;padding:2px 9px;font-weight:800;white-space:nowrap}
+.attack{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.attack b{font-size:20px}
+.sword{width:26px;height:26px}
+#role{background:#fff2d2;gap:10px}
+#role .attack{border:2px dashed #cba46f;border-radius:11px;background:#fffdf2;justify-content:center;padding:5px;gap:11px;font-size:17px}
+#role .attack b{font-size:23px}
+.cross{width:28px;height:28px;background:#fffdf6;border:2px solid;border-radius:9px;display:grid;place-items:center}
+.cross:hover{background:#ff9a85}
+.gamebtn{padding:9px;position:relative;font-size:17px;background:#ff906e;box-shadow:inset 0 -4px #f17057,0 3px var(--ink);border-radius:12px;min-height:45px}
+#hand{position:absolute;right:8%;width:39px;bottom:-15px;animation:pulse 1.1s infinite}
+.data{background:#d6f5e0;border-top:var(--line);padding:15px 20px 17px}
+.data .title{gap:7px}
+.data .ic{height:23px;width:23px}
+.stamp{display:flex;align-items:center;gap:6px;font-size:12px;color:#28573c;font-weight:700}
+.stamp:before{content:"";width:8px;height:8px;background:#41ba69;border:1.4px solid var(--ink);border-radius:50%}
+.stamp.stale{color:#982f19}.stamp.stale:before{background:#ff7955}
+.values{display:flex;justify-content:space-evenly;align-items:center;margin-top:10px;background:#ffffffa8;border-radius:10px;padding:6px 0;font-size:14px;font-weight:600}
+.values b{font-size:19px;margin-left:5px}
+.values i{width:1.5px;background:#93b795;height:18px}
+.empty{align-items:center;justify-content:center;color:#705e89;background:#f7f3ff;border:2px dashed #aa96cd;box-shadow:none;text-align:center;font-size:14px;min-height:135px}
+.empty .ic{height:35px;width:35px}
+.highlight{animation:pop .4s;background:#fff3a4!important}
+footer{margin:21px 2px 18px;color:#76634a;font-size:14px}
+footer .tool{font-size:14px;padding:4px 8px}
+footer .ic{width:20px!important;height:20px!important}
+kbd{font:14px "Segoe UI";border:1.5px solid #a19074;border-radius:5px;background:#fffcf2;box-shadow:0 1px #a19074;padding:0 6px}
+dialog{color:var(--ink);background:#fffcf1;border:3px solid;border-radius:22px;padding:0;box-shadow:0 6px var(--ink);width:min(94vw,595px);max-height:88dvh}
+dialog::backdrop{background:#35241870;backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .16s}
+dialog .hud{position:sticky;top:0;z-index:3;background:#ffdf75;padding:14px 23px}
+dialog .cross{width:32px;height:32px}
+.copy{padding:22px 25px 25px;overflow-wrap:anywhere}
+.copy p{margin:10px 0;line-height:1.8}
+.copy h3{margin:9px 0}
+.copy a{font-weight:bold;text-decoration:underline;text-underline-offset:4px;color:#6e4594}
+.copy pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#342d3e;color:#fff5d3;border-radius:13px;padding:16px 15px;font:15px/1.65 Consolas,monospace;margin:10px 0}
+.copy pre em{font-style:normal;color:#9de9d2}
+.copy pre strong{color:#ffcc75}
+.cast,.options{display:flex;gap:12px;margin-bottom:18px}
+.cast button{flex:1;border:2px solid;border-radius:14px;padding:8px 0;background:#fff;min-width:0;font-size:14px}
+.cast svg{width:73%;margin:auto}
+.cast button[aria-pressed=true]{background:#ffe39a;box-shadow:0 3px}
+.options{flex-direction:column}
+.options button{justify-content:flex-start;text-align:left;white-space:normal}
+.options button:disabled{opacity:1}
+.options .no{background:var(--pink)}.options .yes{background:var(--green)}
+.note{border-radius:12px;padding:9px 14px;background:#ffecbd;font-size:15px}
+.routes{display:grid;gap:10px}
+.routes div{border-bottom:1px dashed #b9a87b;padding:0 0 10px;font-size:15px}
+.routes code{font-weight:bold;color:#983f25;font-size:15px}
+[hidden]{display:none!important}
+@media(min-width:1000px) and (max-height:820px){
+header .wrap{height:68px}.chapters{margin:17px 0}.field{aspect-ratio:840/335;min-height:290px}.actor .figure{width:70%;max-height:155px}.actors{bottom:6%}.explain{padding-top:17px;padding-bottom:4px}.controls{padding-top:10px;padding-bottom:18px}
+.panels{padding:14px;gap:14px}.box{gap:9px;padding:12px 15px}.data{padding:11px 17px}.hud{padding:11px 19px}
+}
+@media(max-width:1110px){
+main{gap:17px}.wrap{width:95%}.chapter{padding:10px 13px}
+.controls,.explain{padding-left:19px;padding-right:19px}.controls{gap:9px}.controls .btn{padding:10px 11px}#next{min-width:100px}
+.panels{padding:15px}.tag{padding:5px 8px}.actor .figure{width:84%}.field{min-height:315px}.actors{bottom:8%}.tag:before{width:8px;height:8px}
+}
+@media(max-width:960px){
+main{grid-template-columns:minmax(0,1fr)}.wrap{width:min(94%,810px)}nav{gap:0}nav a{padding-left:10px!important}.tool{font-size:14px;padding:6px}.chapter{font-size:14px;padding:9px 11px;gap:6px}#chapters{gap:9px}
+#game{display:grid;grid-template-columns:1fr 185px}.hud{grid-column:1/-1;padding:8px 17px}.panels{flex-direction:row;gap:14px}.panels .box{width:50%;padding:11px}.data{border:0;border-left:var(--line);display:grid;align-content:center;padding:12px}.data .row,.values{flex-direction:column}.values i{height:1px;width:70%;margin:6px 0}
+.hud h2{font-size:18px}.hero{gap:8px}.portrait{width:60px}.actors{bottom:7%}.field{min-height:300px}.actor .figure{width:73%}.chapters{margin:18px 0}
+}
+@media(max-width:730px){
+body{font-size:14px}.logo{width:42px}.brand{gap:6px}header .wrap{height:62px}h1{font-size:20px}nav a{display:none!important}.tool .ic{width:22px;height:22px}
+#chapters{width:100%;gap:7px}.chapter{flex:1;gap:4px;border-radius:11px;padding:8px 3px;font-size:13px}.chapter .ic{width:19px;height:19px}
+#reset{padding:4px;margin-left:0}#reset span{display:none}
+.chapters{gap:4px;margin:14px 0 16px}.frame{border-radius:18px;border-width:2px;box-shadow:0 4px}
+.field{min-height:0;aspect-ratio:2.05}.actors{inset:0 1% 7%}.tag{font-size:clamp(11px,2.65vw,15px);gap:3px;border-width:1.6px;padding:4px 6px;border-radius:10px;box-shadow:0 2px}
+.tag:before{display:none}.tag{display:block}.job{font-size:12px;margin-top:5px}
+#speech{font-size:14px;padding:7px 11px;border-width:2px;border-radius:14px;top:6%}
+#speech:before{border-top-width:12px;border-right-width:13px}#speech:after{border-top-width:10px;border-right-width:10px;transform:translate(1.5px,-2px)}
+.actor .figure{width:76%}.actor.active .tag{box-shadow:0 2px,0 0 0 3px #fffae8}
+.explain{padding:14px 14px 7px}.explain h2{font-size:18px}.explain .title{gap:6px}.badge{font-size:12px;padding:3px 6px;border-width:1.5px}
+#desc{font-size:14px;line-height:1.7;min-height:72px;margin-top:9px}#code{font-size:12px;padding:6px 8px}#code .ic{width:16px}
+.controls{gap:7px;padding:5px 14px 16px}.controls .btn{padding:7px 9px;font-size:14px;min-height:40px;gap:4px;border-radius:11px}
+#dots button{min-width:12px;width:19px}#dots button:before{width:8px;height:8px}#dots button.current:before{width:12px}
+#next{min-width:88px}
+#game{display:flex}.data{border-left:0;border-top:2px solid;display:flex;align-items:center;justify-content:space-between;padding:9px 12px}.values{flex-direction:row;margin:0;gap:10px;padding:4px 10px}.values i{height:17px;width:1px;margin:0}.values b{font-size:16px}
+.data .row{gap:1px}.panels{padding:12px;gap:10px}.hero{gap:7px}.portrait{width:47px}.box h3,.data h3{font-size:15px}.en{font-size:11px}.panels .box{padding:10px;gap:9px}
+.stats strong{font-size:17px}.stats .row{gap:4px}.level{font-size:12px;padding:1px 5px}.attack,#role .attack{font-size:14px;gap:5px}.attack b,#role .attack b{font-size:17px}.sword{width:20px;height:20px}.gamebtn{font-size:15px;min-height:37px;padding:6px}
+footer{font-size:12px;justify-content:space-around}footer .title{display:none}footer .tool{font-size:13px}
+}
+@media(max-width:540px){
+nav .tool{font-size:0;gap:0;padding:7px}nav .tool .ic{width:26px;height:26px}
+.chapter .ic{display:none}.field{aspect-ratio:1.76;min-height:205px}.actor .figure{width:90%}.actors{bottom:6%}
+#speech{font-size:13px}.controls .btn span,#code span{display:none}
+#play,#back{min-width:39px}#code{font-size:0;gap:0}.explain h2{font-size:16px}
+#game .en{display:none}.hero{flex-direction:column;align-items:start;position:relative}.portrait{width:39px;position:absolute;left:0;top:0;border-radius:11px}
+.stats{width:100%;gap:8px}.stats .row{padding-left:45px;display:grid;gap:0;justify-content:left}.stats strong{font-size:15px}.attack{justify-content:center}
+#role .title{gap:3px}.cross{height:25px;width:25px}.panels .box{padding:9px}.box h3{font-size:14px}#hand{right:0;width:30px}
+.copy{padding:16px}.cast{gap:6px}.cast button{font-size:12px}.copy pre{font-size:13px}
+}
+@media(max-width:370px){.tag{padding:3px;font-size:10px}.chapter{font-size:12px}.explain,.controls{padding-left:9px;padding-right:9px}.badge{font-size:11px}.values{gap:6px;padding:3px 6px;font-size:12px}.explain h2{font-size:15px}.box .ic.sword{display:none}.controls{gap:5px}#dots button{min-width:10px}.job{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="mail" viewBox="0 0 88 66">
+<g stroke="#38291f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#fffdf3" d="M24 26Q-5 10 3 26L11 34Q4 34 11 42L23 49M66 26Q94 10 85 27L78 34Q85 34 78 42L65 49"/>
+<rect x="17" y="15" width="55" height="40" rx="6" fill="#ffcf43"/>
+<path fill="#ffe981" d="M19 18Q21 15 24 15H65Q70 15 71 19L48 38Q44 41 40 37Z"/>
+<path fill="none" stroke-width="2.5" d="M20 52L35 38M69 52L54 38"/>
+<circle cx="44" cy="37" r="9" fill="#ff846a" stroke-width="3"/>
+<path fill="#fff6d8" stroke="none" d="M43 31L45 35L50 35L47 38L48 42L44 40L40 42L41 38L38 35L42 35Z"/>
+</g></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path fill="#8cd7fe" d="M2 5Q6 3 12 6Q18 3 22 5V20Q17 18 12 21Q8 18 2 20Z"/><path d="M12 6V20M5 9L9 10M5 13L9 14M15 10L19 9"/></symbol>
+<symbol id="quiz" viewBox="0 0 24 24"><path fill="#ffbe73" d="M4 4H19V22H4Z"/><rect x="7" y="2" width="9" height="5" rx="2" fill="#fff"/><path d="M8 14L11 17L16 11"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M10 5H4V20H19V14M13 3H21V11M21 3L10 14"/></symbol>
+<symbol id="rocket" viewBox="0 0 24 24"><path fill="#ff8973" d="M9 9H5L2 14L10 15L11 22L16 19V13"/><path fill="#fff" d="M6 13Q12 2 22 2Q22 12 11 18Z"/><circle cx="15.5" cy="8.5" r="2" fill="#8ddafe"/><path d="M6 18L3 21"/></symbol>
+<symbol id="window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#a5e0ff"/><path d="M2 9H22M6 6.5H7M11 6.5H12M10 14H14M12 12V16"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path fill="#ff906b" d="M3 12L12 2L21 12H16V17H8V12Z"/><path d="M8 21H16"/></symbol>
+<symbol id="closebox" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#ffa9ad"/><path d="M9 9L15 15M9 15L15 9"/></symbol>
+<symbol id="resetico" viewBox="0 0 24 24"><path d="M4 10A8.5 8.5 0 1 1 5 17M4 4V10H10"/></symbol>
+<symbol id="codeico" viewBox="0 0 24 24"><path d="M7 7L2 12L7 17M17 7L22 12L17 17M14 4L10 20"/></symbol>
+<symbol id="playico" viewBox="0 0 24 24"><path fill="#92dfaf" d="M5 3Q5 1 7 2L21 11Q22 12 21 13L7 22Q5 23 5 21Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path fill="#ffb386" d="M4 3H9V21H4ZM15 3H20V21H15Z"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4M11 5L4 12L11 19" stroke-width="2.6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19" stroke-width="2.6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6L18 18M6 18L18 6" stroke-width="3"/></symbol>
+<symbol id="pad" viewBox="0 0 32 26"><path fill="#fff" d="M11 5C5 3 4 8 2 18Q1 28 10 19L12 17H20L23 20Q32 26 30 16C28 7 27 3 21 5Z"/><path d="M7 11H13M10 8V14"/><circle cx="21" cy="13" r="1.6" fill="#ff9473" stroke-width="1.4"/><circle cx="25" cy="9" r="1.6" fill="#89d2ff" stroke-width="1.4"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><path fill="#8bdfaf" d="M3 5V18C3 23 21 23 21 18V5"/><path d="M3 11C3 16 21 16 21 11"/><ellipse fill="#ecfff0" cx="12" cy="5" rx="9" ry="3.5"/></symbol>
+<symbol id="sword" viewBox="0 0 24 24"><path fill="#bde6ff" d="M5 14L16 3L22 2L21 8L10 19Z"/><path stroke="#739bb3" stroke-width="1" d="M9 16L18 7"/><path fill="#ffcb52" d="M4 12L12 20L10 22L7 19L4 22L2 20L5 17L2 14Z"/></symbol>
+<symbol id="pointer" viewBox="0 0 45 45"><path stroke="#38291f" stroke-width="3" stroke-linejoin="round" fill="#fff" d="M21 41Q15 39 5 32Q0 26 7 25L14 27L5 10Q3 4 10 5L21 18Q20 12 26 13Q29 8 33 12Q37 10 40 17Q46 28 39 33L38 36Z"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path fill="#ffe269" d="M9 18Q9 16 6 13A8 8 0 1 1 18 13Q15 16 15 18Z"/><path d="M10 22H14M12 18V12L9 9M12 12L15 9"/></symbol>
+<symbol id="avatar" viewBox="0 0 80 80">
+<g stroke="#402821" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#447fc1" d="M8 85Q9 56 40 58Q72 56 74 85Z"/>
+<path fill="#ff694c" d="M19 55L64 54Q70 72 35 78L17 66Z"/>
+<path fill="#ffe0ac" d="M15 38Q4 35 9 49L18 53C21 71 62 72 65 52Q78 45 68 37V19H14Z"/>
+<path fill="#914526" d="M14 46L4 35L10 34L2 22L13 25L8 12L22 16L28 2L36 9L51 0L50 8Q74 4 75 26L80 24L66 48L58 27L51 37L42 24L27 38L28 29Z"/>
+<path fill="#d67830" stroke="none" d="M13 22L24 26L24 18L31 22L38 12L37 19L54 13L51 20L39 19L32 25L18 30Z"/>
+<path stroke-width="5" d="M30 44V49M53 44V49"/><path fill="#ff9583" d="M36 54Q41 63 46 54Z"/>
+<path stroke="#fa9373" stroke-width="4" d="M21 53H25M58 53H61"/>
+</g></symbol>
+<g id="eyes" fill="#38291f" stroke="none">
+<ellipse cx="51" cy="77" rx="5.3" ry="7.4"/><ellipse cx="99" cy="77" rx="5.3" ry="7.4"/>
+<g fill="white"><circle cx="49.5" cy="74" r="1.8"/><circle cx="97.5" cy="74" r="1.8"/></g>
+<g fill="#ff9686"><ellipse cx="38" cy="88" rx="8.5" ry="4.7"/><ellipse cx="112" cy="88" rx="8.5" ry="4.7"/></g>
+</g>
+<g id="mouth"><path fill="#ff9385" stroke-width="3" d="M66 86Q75 89 84 86C82 100 68 100 66 86Z"/></g>
+<g id="boots"><ellipse fill="#658239" opacity=".27" stroke="none" cx="75" cy="155" rx="63" ry="9"/>
+<path d="M46 135Q25 160 59 155L69 144H81L91 155Q125 160 104 135Z"/></g>
+<symbol id="actor0" viewBox="0 0 150 170">
+<g stroke="#3e2824" stroke-width="3.6" fill="#fffaf1" stroke-linecap="round" stroke-linejoin="round">
+<use href="#boots"/><path fill="#ff8ea3" d="M43 145Q38 85 75 91Q111 85 107 145Q75 152 43 145Z"/>
+<path d="M45 53C8 -8 56 -17 65 41L84 40C97 -20 138 -1 106 53"/>
+<path stroke="none" fill="#ffb2b8" d="M49 45C26 -2 53 7 58 43M92 43C103 5 124 1 101 48"/>
+<path fill="#f67395" d="M18 73C10 15 140 15 132 73L123 80C126 29 26 29 27 80Z"/>
+<path d="M23 70C26 21 125 23 128 70C141 120 9 121 23 70Z"/>
+<use href="#eyes"/><use href="#mouth"/>
+<rect x="10" y="63" width="16" height="30" rx="8" fill="#ff8da9" transform="rotate(7 18 78)"/>
+<rect x="124" y="63" width="16" height="30" rx="8" fill="#ff8da9" transform="rotate(-7 132 78)"/>
+<path fill="none" d="M132 93Q128 110 99 100"/><rect x="91" y="95" width="15" height="8" rx="4" fill="#675054"/>
+<path fill="#ff93ae" d="M104 42Q86 21 84 43Q81 62 104 51Q128 66 125 47Q124 29 104 42Z"/><circle cx="105" cy="47" r="7" fill="#ffda59"/>
+<path d="M51 114Q25 107 37 134L52 137M102 114Q133 104 112 136L98 136"/>
+<g transform="rotate(-8 75 127)"><rect x="48" y="110" width="54" height="35" rx="5" fill="#ffdc6b"/><path d="M50 113L75 131L100 113" fill="#ffe9a3" stroke-width="2.6"/><path d="M75 125Q62 116 69 131L75 136L82 130Q88 116 75 125" fill="#ff6f78" stroke-width="2.3"/></g>
+<ellipse cx="47" cy="130" rx="9" ry="10"/><ellipse cx="104" cy="124" rx="9" ry="10"/>
+</g></symbol>
+<symbol id="actor1" viewBox="0 0 150 170">
+<g stroke="#3b291e" stroke-width="3.6" fill="#efaa54" stroke-linecap="round" stroke-linejoin="round">
+<path d="M104 129C125 141 146 121 131 112Q117 105 122 124Q102 113 118 98C151 81 166 155 102 146Z"/>
+<use href="#boots"/><path fill="#6bb7ee" d="M43 145Q37 84 76 91Q114 86 107 145Q75 152 43 145Z"/>
+<path d="M43 108Q20 118 37 135Q47 141 53 128M107 108Q130 118 113 135Q103 141 97 128"/>
+<path fill="#b86e43" d="M45 109L52 103L103 138L96 146Z" stroke-width="2.5"/>
+<rect x="80" y="119" width="38" height="28" rx="5" fill="#be7240"/>
+<path d="M81 125L99 134L117 125" fill="none" stroke-width="2.5"/><circle cx="99" cy="133" r="4" fill="#ffda65" stroke-width="2.5"/>
+<path d="M21 67L16 34Q16 20 29 25L53 42H96L122 24Q135 20 133 39L129 67C150 127 0 127 21 67Z"/>
+<path fill="#fd967d" stroke="none" d="M28 55L24 34L43 47ZM107 47L126 33L122 56Z"/>
+<path stroke="none" fill="#fff6d7" d="M23 84Q37 78 48 86Q59 91 62 83Q75 71 88 83Q93 91 103 86Q115 78 127 85C119 116 31 115 23 84Z"/>
+<use href="#eyes"/><path stroke="#fff4d6" stroke-width="5" d="M47 63L54 62M96 62L103 63"/>
+<path fill="#38291f" d="M70 81Q75 79 80 81Q76 89 70 81Z"/><path fill="none" stroke-width="2.7" d="M64 90Q70 96 75 87Q80 96 86 90"/>
+<path fill="#559de0" d="M33 43Q9 16 65 11Q100 6 123 26Q131 35 115 44Q72 36 33 43Z"/>
+<path fill="#3663a0" d="M33 42Q79 32 116 43Q112 59 76 54Q33 60 33 42Z"/>
+<rect x="61" y="18" width="28" height="19" rx="4" fill="#ffe06b" stroke-width="2.8"/><path d="M62 21L75 30L88 21" stroke-width="2.3" fill="none"/>
+<path d="M32 28Q41 20 51 20" stroke="#a2deff" stroke-width="4"/>
+</g></symbol>
+<symbol id="actor2" viewBox="0 0 150 170">
+<g stroke="#392720" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="#ffba65">
+<path fill="#e95a48" d="M41 103L8 141L41 145L63 136L110 145L101 104Z"/>
+<use href="#boots"/>
+<path fill="#8ca5c1" d="M42 147Q37 85 75 92Q113 85 108 147Z"/>
+<path fill="#ff7957" d="M42 103H107L75 127Z"/>
+<path d="M42 116Q24 111 33 133Q42 143 50 128M104 114Q128 110 116 135L100 130"/>
+<path fill="#f45e43" d="M66 30C66 -9 111 -4 118 18Q108 13 105 22Q89 11 82 32Z"/>
+<path d="M22 75Q18 25 75 28Q132 25 128 75C146 122 5 122 22 75Z"/>
+<path fill="#fff1ce" stroke="none" d="M48 103Q75 69 102 103Q76 114 48 103Z"/>
+<use href="#eyes"/><path fill="none" stroke-width="2.9" d="M65 88Q70 95 75 86Q80 95 85 88M71 83H79"/>
+<path fill="#9daec4" d="M16 92Q6 73 23 47L22 17Q23 9 50 30Q76 21 101 30Q127 8 128 17L127 47Q143 70 133 92L119 89L116 67Q77 55 34 67L30 89Z"/>
+<path fill="#ffd15b" d="M68 27Q75 23 82 27L85 57L75 70L65 57Z"/>
+<path d="M30 51L43 41M45 49L52 43M93 44L99 49M105 41L117 51" stroke="#e9f5ff" stroke-width="5"/>
+<circle cx="75" cy="49" r="6" fill="#ff7755" stroke-width="2.5"/>
+<g transform="rotate(24 119 126)"><path fill="#d1eeff" d="M110 118V80L119 67L128 80V118Z"/><path d="M119 83V111" stroke="#8398b0" stroke-width="2.5"/><rect x="115" y="115" width="8" height="29" fill="#9f6443"/><rect x="102" y="111" width="34" height="9" rx="4" fill="#ffce49"/></g>
+<ellipse cx="112" cy="131" rx="10" ry="9"/>
+</g></symbol>
+<symbol id="actor3" viewBox="0 0 150 170">
+<g stroke="#302a1d" stroke-width="3.6" fill="#83d69a" stroke-linejoin="round" stroke-linecap="round">
+<path d="M97 132Q134 144 139 113Q154 158 98 151Z"/>
+<use href="#boots"/><path d="M43 145Q35 82 74 91Q116 82 107 145Q75 150 43 145Z"/>
+<path fill="#ffdb66" d="M101 45L123 34L121 54L141 53L132 76L141 83L121 94Z"/>
+<path fill="#71c988" d="M76 42Q42 27 52 12Q68 4 76 34Q89 4 105 14Q111 31 76 42Z"/>
+<path d="M21 72C25 15 119 16 129 72C146 127 4 126 21 72Z"/>
+<path fill="#fff4ca" stroke="none" d="M30 95Q38 78 75 80Q111 79 120 95Q112 110 75 110Q39 110 30 95Z"/>
+<path fill="#58b977" stroke="none" d="M61 47Q57 40 61 38L69 38L66 47ZM74 47L70 37H79L78 47ZM84 47L83 38H92L89 47Z"/>
+<use href="#eyes" y="-6"/><use href="#mouth" y="2"/>
+<g fill="none"><circle cx="51" cy="71" r="18"/><circle cx="99" cy="71" r="18"/><path d="M69 71Q74 66 81 71M33 70L23 66M117 70L127 66"/></g>
+<path d="M38 67L46 59M86 67L94 59" stroke="white" stroke-width="3"/>
+<path fill="#3a9d83" d="M37 111Q54 108 75 118Q96 108 113 111V144Q95 142 75 152Q55 142 37 144Z"/>
+<path fill="#fffbe4" d="M41 110V105Q59 104 75 113Q93 104 109 105V110L75 119Z" stroke-width="2.4"/>
+<path d="M75 119V150M48 121L63 124M48 128L58 130" stroke-width="2.5"/>
+<ellipse cx="37" cy="129" rx="10" ry="11"/><ellipse cx="113" cy="129" rx="10" ry="11"/>
+</g></symbol>
+</defs></svg>
+<header><div class="wrap row">
+<div class="brand"><svg class="logo" viewBox="0 0 88 66"><use href="#mail"/></svg><h1><b>PureMVC</b> 通知小镇</h1></div>
+<nav><button class="tool" id="guide" aria-label="角色图鉴"><svg class="ic"><use href="#book"/></svg>角色图鉴</button>
+<button class="tool" id="test" aria-label="随堂小测"><svg class="ic"><use href="#quiz"/></svg>随堂小测</button>
+<a class="tool" target="_blank" rel="noopener" href="https://kimkitsuragi0571.github.io/p/puremvc-framework-example/">博客原文<svg class="ic" style="width:19px"><use href="#link"/></svg></a></nav>
+</div></header>
+<div class="wrap">
+<div class="row chapters"><div id="chapters" role="group" aria-label="切换场景"></div><button id="reset" class="tool" aria-label="重置演示" title="重置本场景和玩家数值"><svg class="ic"><use href="#resetico"/></svg><span>重置演示</span></button></div>
+<main>
+<section id="lesson" class="frame" aria-label="PureMVC 流程演示">
+<div class="field">
+<svg class="scenery" viewBox="0 0 840 364" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#94dbff"/><stop offset=".66" stop-color="#dbf7ff"/></linearGradient>
+<linearGradient id="grass" x2="0" y2="1"><stop stop-color="#99dd70"/><stop offset="1" stop-color="#d9ef8a"/></linearGradient>
+<g id="cloud"><path d="M0 38Q-12 20 16 19C15 3 47 -7 57 16Q78 9 80 27Q102 25 98 38Z" fill="#fffcf2"/><path d="M6 43H59M77 43H85" stroke="white" stroke-width="3" stroke-linecap="round"/></g>
+<g id="tree" stroke="#407551" stroke-width="2.8"><path fill="#b68959" d="M-5 -43H5V3H-5Z"/><path fill="#68be6b" d="M0 -21Q-36 -19 -27 -55Q-35 -76 -16 -88Q-4 -119 15 -92Q34 -78 26 -58Q43 -17 0 -21Z"/><path d="M0 -22V-63M0 -41L-13 -51M0 -52L10 -64" fill="none" stroke-linecap="round"/><path stroke="#a9e668" d="M-16 -69L-13 -76M-5 -85L-3 -89" stroke-width="5" stroke-linecap="round"/></g>
+<g id="bush" stroke="#509658" stroke-width="2.5"><path fill="#80ce60" d="M0 60V26Q11 8 32 20Q59 -18 79 21Q109 4 116 47L116 61Z"/><path stroke="#b9ed65" d="M15 34L20 30M60 19L67 24M85 36L92 32" stroke-width="5" stroke-linecap="round"/></g>
+<g id="tuft" stroke="#76b54a" fill="none" stroke-linecap="round" stroke-width="3"><path d="M0 5L-4 0M5 4L8 -3M10 5L15 3"/></g>
+<g id="flower"><path d="M0 0Q-20 -6 -9 -14Q-10 -28 1 -22Q14 -29 12 -14Q20 -4 9 -4Q2 7 0 0" fill="#fffaf1" stroke="#719c45" stroke-width="1.8"/><circle cx="1" cy="-12" r="5" fill="#ffbb33"/></g>
+<g id="spark" fill="#ffec71" stroke="#624323" stroke-width="2.3" stroke-linejoin="round"><path d="M0 -13Q1 -1 10 0Q1 0 0 13Q-1 1 -10 0Q-1 -1 0 -13Z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H840V364H0Z"/>
+<g id="sun" transform="translate(769 60)" stroke-linecap="round" stroke="#f3a733" stroke-width="4">
+<path d="M0 -42V-49M0 42V49M42 0H49M-42 0H-49M30 30L35 35M-30 -30L-35 -35M-30 30L-35 35M30 -30L35 -35"/>
+<circle r="33" fill="#ffe77c" stroke-width="3"/><path d="M-12 -4V1M12 -4V1M-5 5Q0 13 5 5" fill="none" stroke="#6f4627" stroke-width="3.4"/><path d="M-20 5H-15M16 5H21" stroke="#ff9c6e" stroke-width="6"/></g>
+<use href="#cloud" x="-32" y="82"/><use href="#cloud" transform="translate(290 64) scale(.81)"/><use href="#cloud" transform="translate(526 19) scale(1.34)"/><use href="#cloud" x="790" y="94"/>
+<path d="M0 190Q114 63 226 187Q334 95 450 196Q538 50 660 167Q797 95 840 159V255H0" fill="#89d5b4" stroke="#68c2a8" stroke-width="2"/>
+<path d="M0 211Q86 124 191 200Q286 131 395 202Q507 123 643 196Q803 135 840 198V273H0" fill="#a8e77a" stroke="#6fbe76" stroke-width="2.5"/>
+<g transform="translate(584 182)" stroke="#987350" stroke-width="2.6" stroke-linejoin="round"><path fill="#fff1b3" d="M0 35V-23L35 -57L69 -23V35Z"/><path fill="#ff9f6d" d="M-9 -23L35 -67L80 -23L73 -17L35 -53L-3 -17Z"/><rect x="25" y="-21" width="19" height="22" rx="3" fill="#9fe2eb"/><path d="M35 -21V0M25 -10H44"/></g>
+<use href="#tree" x="25" y="218"/><use href="#tree" transform="translate(807 229) scale(1.2)"/><use href="#tree" transform="translate(242 219) scale(.65)"/><use href="#tree" transform="translate(566 218) scale(.7)"/>
+<use href="#bush" x="-38" y="180"/><use href="#bush" x="170" y="177"/><use href="#bush" x="351" y="175"/><use href="#bush" x="551" y="182"/><use href="#bush" x="766" y="182"/>
+<path fill="url(#grass)" stroke="#70b050" stroke-width="2.5" d="M-5 224Q137 203 279 219Q434 199 566 218Q685 199 845 220V370H-5Z"/>
+<path d="M-5 254Q140 220 363 251T845 239L845 286Q709 251 478 278T-5 292Z" fill="#f6e59b"/>
+<g fill="#dbbc74"><ellipse cx="214" cy="255" rx="9" ry="3"/><ellipse cx="228" cy="259" rx="4" ry="2"/><ellipse cx="420" cy="266" rx="7" ry="3"/><ellipse cx="626" cy="247" rx="9" ry="3"/></g>
+<use href="#tuft" x="20" y="304"/><use href="#tuft" x="205" y="316"/><use href="#tuft" x="389" y="310"/><use href="#tuft" x="553" y="343"/><use href="#tuft" x="708" y="334"/><use href="#tuft" x="792" y="289"/><use href="#tuft" x="154" y="348"/><use href="#tuft" x="318" y="224"/>
+<use href="#flower" x="38" y="348"/><use href="#flower" transform="translate(59 352) scale(.61)"/><use href="#flower" transform="translate(226 308) scale(.63)"/><use href="#flower" transform="translate(424 349) scale(.75)"/><use href="#flower" transform="translate(613 320) scale(.63)"/><use href="#flower" x="810" y="340"/><use href="#flower" transform="translate(785 351) scale(.75)"/>
+<use href="#spark" x="47" y="152"/><use href="#spark" transform="translate(189 108) scale(.8)"/><use href="#spark" x="457" y="67"/><use href="#spark" transform="translate(679 118) scale(.72)"/>
+</svg>
+<svg class="paths" viewBox="0 0 840 364" preserveAspectRatio="none" aria-hidden="true"><g id="lines"></g></svg>
+<div id="speech"></div><svg style="display:none" id="letter" viewBox="0 0 88 66"><use href="#mail"/></svg>
+<div class="actors"></div>
+</div>
+<div class="explain" aria-live="polite">
+<div class="row"><div class="title"><div class="badge" id="count"></div><h2 id="headline"></h2></div><button id="code" class="btn" aria-label="查看代码"><svg class="ic"><use href="#codeico"/></svg>查看代码</button></div>
+<div id="desc"></div>
+</div>
+<div class="controls">
+<button class="btn" id="play" aria-label="自动播放"></button>
+<div id="dots" role="group" aria-label="选择步骤"></div>
+<button class="btn" id="back" aria-label="上一步"><svg class="ic"><use href="#left"/></svg><span>上一步</span></button>
+<button class="btn primary" id="next"></button>
+</div>
+</section>
+<aside id="game" class="frame">
+<div class="hud"><h2 class="title"><svg class="ic"><use href="#pad"/></svg>游戏预览</h2><div class="lights"><i></i><i></i><i></i></div></div>
+<div class="panels">
+<section id="mainPanel" class="box"></section>
+<section id="role" class="box"></section>
+</div>
+<div class="data" aria-live="polite"><div class="row"><h3 class="title"><svg class="ic"><use href="#db"/></svg>Proxy 数据</h3><span id="status" class="stamp"></span></div>
+<div class="values"><span>等级 <b id="lv"></b></span><i></i><span>攻击力 <b id="atk"></b></span></div></div>
+</aside>
+</main>
+<footer><div class="title"><svg class="ic"><use href="#bulb"/></svg>点击小动物查看职责，按 <kbd>←</kbd><kbd>→</kbd> 切换步骤</div>
+<button class="tool" id="lookup"><svg class="ic"><use href="#book"/></svg>通知速查表</button><a href="https://kimkitsuragi0571.github.io/p/puremvc-framework-example/" id="mobileBlog" target="_blank" rel="noopener">博客原文 ↗</a></footer>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="hud"><h2 id="modalTitle"></h2><button id="dismiss" class="cross" aria-label="关闭弹窗"><svg class="ic"><use href="#x"/></svg></button></div><div class="copy" id="content"></div></dialog>
+<style>
+.atProxy #sun{transform:translate(415px,55px)}
+@media(max-width:540px){
+ #code .ic{height:18px;width:19px}
+ #code{padding:6px 8px}
+ #dots{min-width:0}
+ #dots button{flex:1 1 0;min-width:0;max-width:19px}
+ #dots button.current{min-width:16px}
+ .cast button{font:700 11px Arial,sans-serif}
+ .cast{gap:4px}
+ .cast svg{margin-bottom:4px}
+ .copy{padding:13px}
+}
+@media(max-width:370px){
+ #dots button:before{width:6px;height:6px}
+ #dots button.current:before{width:8px}
+ #next{min-width:77px;padding:7px 6px}
+ .controls{gap:6px}
+}
+@media(min-width:731px){#mobileBlog{display:none}}</style>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=(id,cls='')=>`<svg aria-hidden="true" class="ic ${cls}"><use href="#${id}"/></svg>`;
+const pic=i=>`<svg aria-hidden="true" class="figure" viewBox="0 0 150 170"><use href="#actor${i}"/></svg>`;
+const blog='https://kimkitsuragi0571.github.io/p/puremvc-framework-example/';
+const cast=[
+['Mediator','中介者','小兔','我把按钮事件翻译成通知，也把收到的数据交给面板显示。','每块面板各有一个中介者。<b>SetView</b> 保存面板脚本并绑定按钮。注册时，<b>ListNotificationInterests()</b> 声明要听哪些通知，收到后由 <b>HandleNotification()</b> 处理。','pure_MainView_Mediator / pure_RoleView_Mediator','View 管理 Mediator。Unity 的 View 脚本持有按钮和文字控件，真正给 Text 赋值的是 UpdateInfo_View。'],
+['Facade','门面','柴犬','我提供统一入口，让你用通知名发消息，也能注册或查找对象。','把通知想成一封信。<b>Name</b> 是信封上的通知名，<b>Body</b> 是里面带的对象。发信人不必自己寻找收件人。','pure_Facade / pure_Notification / pure_MainEntry','图里把框架的分发过程画在邮局。内部由 View 按通知名找到观察者，Controller 可以响应并执行命令，Mediator 也能响应。'],
+['Command','命令','小猫','我负责把一次请求办完。升级时，我取到玩家代理，调用它，再通知界面。','Controller 根据注册好的命令工厂创建实例并调用 <b>Execute</b>。你写的工厂每次都 new 一个命令，所以要长期保留的玩家数据放在 Proxy 里。','pure_StartUpCommand / pure_ShowPanelCommand / pure_LevUpCommand / pure_HidePanelCommand','Controller 管理通知名与命令工厂的映射。注册时只记下创建方式，收到相应通知才执行。'],
+['Proxy','数据代理','小恐龙','我保管玩家数据，知道怎么算攻击力、怎样读写存档。','<b>Data</b> 装的是一个 pure_PlayerDataObj。LevUp() 先把等级加 1，再把新等级加到攻击力上，最后调用 SaveData()。','pure_PlayerProxy / pure_PlayerDataObj','Model 管理 Proxy。这个示例中，Proxy 不接触 UI，发刷新通知的工作由升级命令完成。']
+];
+const scenes=['启动游戏','打开面板','角色升级','关闭面板'];
+$('chapters').innerHTML=scenes.map((s,i)=>`<button class="chapter" data-scene="${i}">${icon(['rocket','window','up','closebox'][i])}${s}</button>`).join('');
+document.querySelector('.actors').innerHTML=cast.map(([n,j],i)=>`<button class="actor" data-cast="${i}" aria-label="查看 ${n} ${j} 的职责">${pic(i)}<span class="tag">${n}</span><span class="job">${j}</span></button>`).join('');
+
+const files=[
+['pure_MainEntry','72-pure_mainentry--场景入口'],
+['pure_Facade','71-pure_facade--门面外观'],
+['pure_StartUpCommand','61-pure_startupcommand--启动命令'],
+['pure_ShowPanelCommand','62-pure_showpanelcommand--显示面板命令'],
+['pure_MainView_Mediator','52-pure_mainview_mediator--主面板中介者'],
+['pure_RoleView_Mediator','54-pure_roleview_mediator--角色面板中介者'],
+['pure_LevUpCommand','64-pure_levupcommand--升级命令'],
+['pure_PlayerProxy','42-pure_playerproxy--数据代理'],
+['pure_HidePanelCommand','63-pure_hidepanelcommand--隐藏面板命令'],
+['pure_MainView','51-pure_mainview--主面板'],
+['pure_RoleView','53-pure_roleview--角色面板']
+];
+const S=(a,t,s,d,f,c,r='',hint='')=>({a,t,s,d,f,c,r,hint});
+
+const showCode=`Facade.RegisterMediator(new pure_RoleView_Mediator());
+var res = Resources.Load<GameObject>("Panel/RolePanel");
+var rolePanel = GameObject.Instantiate(res);
+mediatorRole.SetView(rolePanel.GetComponent<pure_RoleView>());`;
+const hide='SendNotification(pure_Notification.HIDE_PANEL, this);';
+const fresh=()=>({l:2,a:99});
+let scene=2,pos=0,base=fresh(),timer=null,skip=false,seen=true,steps=[],question=0,score=0;
+function build(){
+ const l=base.l,a=base.a,n=l+1,v=a+n;
+ const data='Lv.'+l+'，攻击力 '+a;
+ return [
+ [
+ S(1,'场景从 Start() 开始','开门啦！先准备好通知名单。','Unity 调用入口脚本的 Start()。第一次访问 <b>pure_Facade.Instance</b> 时创建门面，初始化框架，再进入 StartUp()。',0,'void Start()\n{\n    pure_Facade.Instance.StartUp();\n}'),
+ S(1,'登记四种命令','先记好谁来处理哪封信！','InitializeController() 把启动、显示、关闭、升级四种通知名和命令工厂配对。<b>注册时还没有执行命令。</b>',1,`RegisterCommand(pure_Notification.START_UP,
+    () => new pure_StartUpCommand());
+RegisterCommand(pure_Notification.SHOW_PANEL,
+    () => new pure_ShowPanelCommand());
+RegisterCommand(pure_Notification.HIDE_PANEL,
+    () => new pure_HidePanelCommand());
+RegisterCommand(pure_Notification.LEVEL_UP,
+    () => new pure_LevUpCommand());`),
+ S(2,'发出启动通知','收到 START_UP，准备玩家数据！','StartUp() 先发 START_UP。Controller 找到刚登记的工厂，创建 <b>pure_StartUpCommand</b> 并调用 Execute()。',1,'SendNotification(pure_Notification.START_UP);','12'),
+ S(3,'注册玩家代理','读到存档啦！JOJO，等级 2。','启动命令注册 PlayerProxy。构造函数从 PlayerPrefs 读取玩家信息，这里演示没有存档时的默认值 <b>JOJO、2 级、攻击力 99</b>。',2,`if (!Facade.HasProxy(pure_PlayerProxy.NAME))
+    Facade.RegisterProxy(new pure_PlayerProxy());`,'23d','Proxy 的 Data 保存玩家对象。后面的命令都能按 NAME 找到同一个代理。'),
+ S(2,'创建主面板','SHOW_PANEL，要打开哪一扇窗？','StartUp() 接着发 SHOW_PANEL，Body 是 <b>"MainPanel"</b>。显示命令注册主面板中介者，加载并实例化预制体，再用 SetView 绑定按钮。',3,`// pure_Facade.StartUp()
+SendNotification(pure_Notification.SHOW_PANEL, "MainPanel");
+// pure_ShowPanelCommand.Execute() 中
+mediatorMain.SetView(mainPanel.GetComponent<pure_MainView>());`,'12'),
+ S(0,'首次填入玩家信息','我把 JOJO 的数据写上去啦！','显示命令取出 Proxy.Data，发 <b>UPDATE_PLAYER_INFO</b>。主面板中介者把 Body 交给 UpdateInfo_View()，这时文字才出现。',4,`(ViewComponent as pure_MainView)?.UpdateInfo_View(
+    notification.Body as pure_PlayerDataObj);`,'10')
+ ],
+ [
+ S(0,'点击「角色」按钮','要看角色？我来发一封信！','主面板已经显示。点击游戏预览中的「角色」，会触发主面板中介者在 <b>SetView()</b> 里给 btnRole 绑定的回调。',4,`view.btnRole.onClick.AddListener(() =>
+{
+    SendNotification(pure_Notification.SHOW_PANEL, "RolePanel");
+});`),
+ S(1,'通知带上面板名','信里写着要打开 RolePanel。','主面板中介者发 <b>SHOW_PANEL</b>。通知名决定用哪个命令，Body 里的字符串 "RolePanel" 决定显示哪块面板。',4,'SendNotification(pure_Notification.SHOW_PANEL, "RolePanel");','01'),
+ S(2,seen?'复用角色中介者':'注册角色中介者',seen?'中介者还在，给它换个新面板！':'先帮角色面板登记一个中介者。',seen?'上次关闭时只清空了 ViewComponent。显示命令发现 <b>HasMediator 为真</b>，就取回原来的中介者，给它绑定新面板。':'Controller 执行 ShowPanelCommand。第一次打开时先注册角色中介者，再取回它。此时 <b>ViewComponent 还是空的</b>。',3,`if (!Facade.HasMediator(pure_RoleView_Mediator.NAME))
+    Facade.RegisterMediator(new pure_RoleView_Mediator());
+var mediatorRole = Facade.RetrieveMediator(
+    pure_RoleView_Mediator.NAME) as pure_RoleView_Mediator;`,'12'),
+ S(0,'把面板交给中介者','两个按钮都接好啦！','显示命令实例化预制体，调用 <b>SetView(view)</b>。中介者保存 ViewComponent，再给 btnClose 和 btnLevUp 绑定回调。',3,showCode,'','面板刚创建时还没填入攻击力。SetView 是博客中自定义的方法。'),
+ S(0,'两个面板一起刷新','这封信，两个中介者都收到了！','显示命令发 <b>UPDATE_PLAYER_INFO</b>，Body 是玩家数据。两个中介者都订阅了它，主面板重写原值，角色面板第一次显示攻击力 '+a+'。',3,`var proxyROle = Facade.RetrieveProxy(
+    pure_PlayerProxy.NAME) as pure_PlayerProxy;
+if (proxyROle != null)
+    SendNotification(pure_Notification.UPDATE_PLAYER_INFO,
+        proxyROle.Data);`,'10')
+ ],
+ [
+ S(0,'点击「升级」按钮','想升级？点一下「升级」吧！','角色面板已经打开。点击「升级」，会触发 <b>角色中介者 Mediator</b> 在 SetView() 里绑定的回调。先记住 JOJO 的初始值，'+data+'。',5,`view.btnLevUp.onClick.AddListener(() =>
+{
+    SendNotification(pure_Notification.LEVEL_UP, this);
+});`,'','按钮属于 pure_RoleView，回调写在 pure_RoleView_Mediator 里。'),
+ S(1,'发出升级请求','收到一封 LEVEL_UP！','角色中介者调用 <b>SendNotification</b>，经 Facade 发出 LEVEL_UP。Body 里的 this 指角色中介者自己，这次升级命令没有用到它。',5,'SendNotification(pure_Notification.LEVEL_UP, this);','01','通知名常量 LEVEL_UP 对应字符串 "levUp"。发通知时不需要知道谁处理它。'),
+ S(2,'找到升级命令','这次升级交给我！','启动时已经登记过 <b>LEVEL_UP → pure_LevUpCommand</b>。现在 Controller 用工厂创建一个新命令，调用它的 Execute(notification)。',1,`RegisterCommand(pure_Notification.LEVEL_UP, () =>
+{
+    return new pure_LevUpCommand();
+});`,'12','这里展示的是启动时登记的工厂。收到通知时，框架才调用它。'),
+ S(3,'找到同一份玩家数据','我还保管着 JOJO 的数据。','命令用 RetrieveProxy 按名字取回启动时注册的 <b>PlayerProxy</b>，然后直接调用它的 LevUp()。这里的实线箭头代表直接调用方法。',6,`pure_PlayerProxy playerProxy = Facade.RetrieveProxy(
+    pure_PlayerProxy.NAME) as pure_PlayerProxy;
+if (playerProxy != null)
+    playerProxy.LevUp();`,'23d'),
+ S(3,'改数据，保存进度',`升到 ${n} 级！攻击力 +${n}！`,`等级先从 ${l} 变成 ${n}，攻击力再加上<b>新等级</b>，即 ${a} + ${n} = ${v}。SaveData() 写回 PlayerPrefs。看游戏预览，两个面板还显示着 ${a}。`,7,`pure_PlayerDataObj data = Data as pure_PlayerDataObj;
+data.playerLev += 1;
+data.playerAtk += data.playerLev;
+SaveData();`,'','网页用内存模拟这次写入，逐步演示同一次调用中数据和文字的变化，不会读写 Unity 存档。'),
+ S(2,'发出刷新通知','数据改好了，通知大家刷新！','LevUp() 返回后，<b>升级命令</b> 发出 UPDATE_PLAYER_INFO，Body 换成更新后的玩家数据。两个面板都在等这封信。',6,`playerProxy.LevUp();
+SendNotification(pure_Notification.UPDATE_PLAYER_INFO,
+    playerProxy.Data);`,'21','LEVEL_UP 表达“请升级”，UPDATE_PLAYER_INFO 表达“这是更新后的玩家信息”。它们的接收者不同。'),
+ S(0,'两个面板同步刷新',`两边的攻击力都是 ${v} 啦！`,`两个中介者都在监听 <b>UPDATE_PLAYER_INFO</b>。各自的 HandleNotification 调用对应的 UpdateInfo_View，主面板显示 Lv.${n} 和 ${v}，角色面板只更新攻击力。`,5,`// 主面板中介者
+(ViewComponent as pure_MainView)?.UpdateInfo_View(
+    notification.Body as pure_PlayerDataObj);
+// 角色面板中介者
+if (ViewComponent != null)
+    (ViewComponent as pure_RoleView)?.UpdateInfo_View(
+        notification.Body as pure_PlayerDataObj);`,'10','UPDATE_PLAYER_INFO 没有注册命令。只要中介者订阅了这个通知，就可以接到它。')
+ ],
+ [
+ S(0,'点击角色面板的 ×','我要关掉自己的面板。','角色中介者在 SetView() 里给 btnClose 绑了回调。点击 ×，中介者就能发出关闭请求。',5,`view.btnClose.onClick.AddListener(() =>
+{
+    ${hide}
+});`),
+ S(1,'把中介者装进信里','HIDE_PANEL，信里装的是谁？','关闭通知的 Body 是 <b>this</b>，指当前角色中介者。这样关闭命令就能通过它的 ViewComponent 找到要关闭的面板。',5,hide,'01'),
+ S(2,'销毁角色面板','只关面板，玩家数据照旧。','HidePanelCommand 从 Body 取出中介者，调用 Destroy 销毁面板对象，再把 <b>ViewComponent 置空</b>。Proxy 和主面板都保留。',8,`var mediator = notification.Body as Mediator;
+if (mediator != null && mediator.ViewComponent != null)
+{
+    GameObject.Destroy(
+        (mediator.ViewComponent as MonoBehaviour).gameObject);
+    mediator.ViewComponent = null;
+}`,'12','这里仅展示 Body 是 Mediator 的分支。角色中介者也订阅了 HIDE_PANEL，但该分支只有 break。'),
+ S(0,'中介者仍在监听','面板关了，我还在名单里！','代码没有调用 RemoveMediator。下次收到更新时，<b>判空</b>会跳过已关闭的面板。重新打开时可以复用同一个中介者，再执行 SetView。',5,`if (ViewComponent != null)
+{
+    (ViewComponent as pure_RoleView)?.UpdateInfo_View(
+        notification.Body as pure_PlayerDataObj);
+}`)
+ ]
+ ][scene];
+}
+const missing=()=>S(2,'实验 · 漏发通知','咦？数据变了，文字怎么没变？',`Proxy 已经是 <b>Lv.${base.l+1}、攻击力 ${base.a+base.l+1}</b>，但两个面板仍显示 ${base.a}。Text 里是上次写入的字符串，没有收到通知就没人重写它。`,6,`playerProxy.LevUp();
+// 实验：临时注释掉刷新通知
+// SendNotification(pure_Notification.UPDATE_PLAYER_INFO,
+//     playerProxy.Data);`);
+function snapshot(){
+ const up=scene===2 && pos>=4;
+ const loaded=scene!==0||pos>=3;
+ const model=!loaded?null:up?{l:base.l+1,a:base.a+base.l+1}:base;
+ const ui=scene===0&&pos<5?null:up&&pos===6?model:base;
+ const main=scene!==0||pos>=4;
+ const role=(scene===1&&pos>=3)||scene===2||(scene===3&&pos<2);
+ return {model,ui,main,role,roleFilled:role&&(scene!==1||pos>=4),stale:up&&pos<6};
+}
+
+const actors=[...document.querySelectorAll('.actor')],field=document.querySelector('.field');
+let current;
+function place(){
+ if(!current)return;
+ const bubble=$('speech'),w=field.clientWidth,h=field.clientHeight;
+ const centers=actors.map(e=>e.offsetLeft+e.offsetWidth/2+e.parentElement.offsetLeft);
+ const focus=centers[current.a],left=Math.max(w*.034,Math.min(focus-bubble.offsetWidth*.37,w*.966-bubble.offsetWidth));
+ bubble.style.left=left+'px';
+ bubble.style.setProperty('--tip',Math.max(14,Math.min(focus-left-9,bubble.offsetWidth-31))+'px');
+ const y=(actors[0].querySelector('svg').getBoundingClientRect().height*.45+actors[0].offsetTop)*364/h;
+ const r=current.r,dir=Number(r[0])>Number(r[1])?-1:1;
+ let paths='';
+ for(let i=0;i<3;i++){
+   const active=r && Math.min(+r[0],+r[1])===i,sign=active?dir:1;
+   const middle=(centers[i]+centers[i+1])*420/w;
+   const len=field.clientWidth<=540?26:33;
+   const x=middle-len*sign,x2=middle+len*sign;
+   const color=active?'#633516':'#665040';
+   paths+=`<path opacity="${active?1:.55}" d="M${x} ${y+5} Q${middle} ${y-19} ${x2} ${y+5}" fill="none" stroke="${color}" stroke-width="${active?5:3.8}" stroke-linecap="round" ${active&&r.endsWith('d')?'':'stroke-dasharray="6 7.5"'} style="${active?'animation:flow 1.2s linear infinite':''}"/>
+    <path opacity="${active?1:0}" d="M${x2-12*sign} ${y+7}L${x2+2*sign} ${y+6}L${x2-2*sign} ${y-8}" stroke="${color}" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+   if(active){
+    const letter=$('letter');
+    letter.style.top=(y-39)*100/364+'%';
+    letter.style.left=middle*100/840+'%';
+    if(!r.endsWith('d')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+      letter.getAnimations().forEach(a=>a.cancel());
+      letter.animate([{translate:(-sign*65)+'% 60%',opacity:0},{translate:'0 0',opacity:1,offset:.45},{translate:(sign*65)+'% 60%',opacity:0}],{duration:1800,iterations:Infinity,easing:'ease-in-out'});
+    }
+   }
+ }
+ $('letter').style.display=!r||r.endsWith('d')?'none':'block';
+ field.classList.toggle('atProxy',current.a===3);
+ $('lines').innerHTML=paths;
+}
+const hand='<svg id="hand" aria-hidden="true" viewBox="0 0 45 45"><use href="#pointer"/></svg>';
+function drawGame(){
+ const {model,ui,main,role,roleFilled,stale}=snapshot(),first=pos===0,last=pos===steps.length-1;
+ const entry=(first&&scene===1)||(last&&(scene===0||scene===3));
+ const upgrade=(first&&scene===2)||(last&&scene===1);
+ const exit=first&&scene===3;
+ const done=scene===2&&last;
+ const attack=a=>`<div class="attack">${icon('sword','sword')}攻击力 <b>${a??'—'}</b></div>`;
+ const draw=(id,show,body,empty)=>{
+ const box=$(id);
+ box.className='box'+(!show?' empty':'')+(done?' highlight':'');
+ box.innerHTML=show?body:icon('window')+'<strong>'+empty+'</strong>';
+ };
+ draw('mainPanel',main,`<div class="row"><h3>主面板</h3><span class="en">MainPanel</span></div>
+ <div class="hero"><div class="portrait"><svg viewBox="0 0 80 80"><use href="#avatar"/></svg></div>
+ <div class="stats"><div class="row"><strong>${ui?'JOJO':'—'}</strong><span class="level">Lv.${ui?.l??'—'}</span></div>${attack(ui?.a)}</div></div>
+ ${!role?`<button class="btn gamebtn" data-game="1" ${!ui||!entry?'disabled':''}>角色 ${entry?hand:''}</button>`:''}`,'主面板尚未创建');
+ draw('role',role,`<div class="row"><div class="title"><h3>角色面板</h3><span class="en">RolePanel</span></div><button aria-label="关闭角色面板" class="cross" data-game="3" ${exit||((last||first)&&roleFilled)?'':'disabled'} style="${exit?'background:#ff916b;box-shadow:0 0 0 4px #ffc959':''}">${icon('x')}</button></div>
+ ${attack(roleFilled?ui?.a:null)}
+ <button class="btn gamebtn" data-game="2" ${upgrade||done||exit?'':'disabled'}>${icon('up')}升级${upgrade?hand:''}</button>`,scene===3?'角色面板已关闭':'角色面板尚未打开');
+ $('lv').textContent=model?.l??'—';
+ $('atk').textContent=model?.a??'—';
+ $('status').textContent=!model?'未注册':stale?'界面未刷新':(!ui||role&&!roleFilled)?'等待显示':'已同步';
+ $('status').className='stamp'+(stale?' stale':'');
+ document.querySelector('.values').classList.toggle('highlight',stale);
+}
+function render(){
+ current=skip?missing():steps[pos];
+ const end=pos===steps.length-1;
+ document.querySelectorAll('.chapter').forEach((el,i)=>el.setAttribute('aria-pressed',scene===i));
+ actors.forEach((el,i)=>el.classList.toggle('active',current.a===i));
+ $('speech').textContent=current.s;
+ $('count').textContent='STEP '+(pos+1)+' / '+steps.length;
+ $('headline').textContent=current.t;
+ $('desc').innerHTML=current.d+((scene===2&&pos>=4&&!skip)?' <button id="experiment">试试漏发通知 ↗</button>':'');
+ if($('experiment'))$('experiment').onclick=()=>{stop();pos=5;skip=true;render()};
+ $('dots').innerHTML=steps.map((s,i)=>`<button data-pos="${i}" aria-label="第 ${i+1} 步，${s.t}" title="${i+1}. ${s.t}" class="${pos===i?'current':pos>i?'done':''}" aria-current="${i===pos?'step':'false'}"></button>`).join('');
+ $('back').disabled=pos===0;
+ $('next').innerHTML=(skip?'补发通知':end?['打开面板','角色升级','关闭面板','重新打开'][scene]:'下一步')+icon('right');
+ drawGame();place();player();
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+   $('speech').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:240});
+ }
+}
+function player(){
+ const name=timer?'暂停播放':pos===steps.length-1?'重播本幕':'自动播放';
+ $('play').innerHTML=icon(timer?'pause':pos===steps.length-1?'resetico':'playico')+'<span>'+name+'</span>';
+ $('play').setAttribute('aria-label',name);$('play').title=name;
+}
+function stop(){clearInterval(timer);timer=null;player()}
+function jump(i){stop();skip=false;pos=i;render()}
+function start(k,keep=false,at=0){
+ const before=snapshot();
+ base=keep&&before.model?before.model:fresh();
+ seen=k===1?keep&&scene===3:k>1;
+ scene=k;steps=build();jump(at);
+}
+function advance(){
+ if(skip){jump(5);return}
+ if(pos===steps.length-1)start([1,2,3,1][scene],true);
+ else jump(pos+1);
+}
+function auto(){
+ if(timer){stop();return}
+ if(pos===steps.length-1)jump(0);
+ if(skip)jump(5);
+ timer=setInterval(()=>{
+   if(pos<steps.length-1)pos++;
+   if(pos===steps.length-1)stop();
+   render();
+ },4800);player();
+}
+$('chapters').onclick=e=>{const btn=e.target.closest('[data-scene]');if(btn)start(+btn.dataset.scene)};
+$('game').onclick=e=>{
+ const btn=e.target.closest('[data-game]');if(!btn||btn.disabled)return;
+ const k=+btn.dataset.game;
+ if(scene===k&&pos===0)advance();else start(k,true,1);
+};
+$('reset').onclick=()=>start(scene);
+$('dots').onclick=e=>{const b=e.target.closest('[data-pos]');if(b)jump(+b.dataset.pos)};
+$('play').onclick=auto;
+$('back').onclick=()=>jump(Math.max(0,pos-1));
+$('next').onclick=advance;
+addEventListener('keydown',e=>{
+ if($('modal').open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='ArrowRight'){e.preventDefault();advance()}
+ if(e.key==='ArrowLeft'&&pos>0){e.preventDefault();jump(pos-1)}
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();auto()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+new ResizeObserver(place).observe(field);
+function openCard(title,content){
+ stop();$('modalTitle').textContent=title;$('content').innerHTML=content;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+}
+$('dismiss').onclick=()=>$('modal').close();
+$('modal').onclick=e=>{if(e.target===$('modal')){
+ const b=e.target.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('modal').close();
+}};
+function guide(i){
+ const [en,cn,n,job,desc,file,core]=cast[i];
+ openCard('角色图鉴',`<div class="cast">${cast.map((c,j)=>`<button data-cast="${j}" aria-pressed="${j===i}">${pic(j)}${c[0]}</button>`).join('')}</div>
+ <h2>${n}${cn} · ${en}</h2><p>${job}</p><p>${desc}</p><p class="note">${core}</p><div class="en">${file}</div>`);
+}
+$('guide').onclick=()=>guide(current.a);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-cast]');if(a)guide(+a.dataset.cast)});
+$('code').onclick=()=>{
+ const [file,id]=files[current.f];
+ const code=current.c.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\b(UPDATE_PLAYER_INFO|SHOW_PANEL|HIDE_PANEL|LEVEL_UP|START_UP)\b/g,'<strong>$1</strong>').replace(/\b(SendNotification|RegisterCommand|LevUp|RetrieveProxy|SetView|SaveData|Destroy|UpdateInfo_View|RegisterProxy|StartUp)\b/g,'<em>$1</em>');
+ openCard('对应代码 · '+current.t,`<div class="en">${file}.cs · C# 关键片段（简化）</div><pre>${code}</pre><p>${current.hint||current.d}</p><a href="${blog}#${id}" target="_blank" rel="noopener">对照博客中的完整代码 ↗</a>`);
+};
+$('lookup').onclick=()=>openCard('通知速查表',`<h3>升级为什么要发两封信？</h3>
+<p><b>第一封是请求。</b>角色中介者说「请升级」，命令拿到 Proxy，直接调用 LevUp() 修改数据。</p>
+<p><b>第二封带回结果。</b>命令说「这是最新数据」，两个中介者各自更新面板。这样，升级命令不必知道屏幕上开了几个面板。</p>
+<h3>五种通知发给谁？</h3><p>一封通知有名字 <b>Name</b>，还能携带参数 <b>Body</b>。</p><div class="routes">${[
+ ['START_UP','startUp','无','StartUpCommand 注册玩家代理'],
+ ['SHOW_PANEL','show_panel','"MainPanel" 或 "RolePanel"','ShowPanelCommand 创建面板并绑定中介者'],
+ ['LEVEL_UP','levUp','角色中介者 this（本次未使用）','LevUpCommand 调用代理升级，并发刷新通知'],
+ ['UPDATE_PLAYER_INFO','updatePlayerInfo','玩家数据 Proxy.Data','已注册的主面板和角色中介者分别更新界面，无对应命令'],
+ ['HIDE_PANEL','hide_panel','角色中介者 this','HidePanelCommand 销毁面板并清空引用']
+ ].map(([name,value,body,to])=>`<div><code>${name}</code> · ${value}<br>携带　${body}<br>处理　${to}</div>`).join('')}</div>
+ <p class="note">同一条通知可以触发命令，也可以被中介者收到。角色中介者还订阅了 SHOW_PANEL 和 HIDE_PANEL，但对应分支只写了 break。</p><p>动画把同步调用拆成小步。信封表示通知，实线箭头表示直接调用。切换顶部场景会载入该幕的示例初始值，沿「下一步」继续则保留玩家进度。</p>`);
+const quiz=[
+ ['按下升级按钮后，谁真正修改 playerLev？',['角色面板 RoleView','升级命令 LevUpCommand','玩家代理 PlayerProxy'],2,'命令负责调用，Proxy.LevUp() 里才有 playerLev += 1。'],
+ ['JOJO 从 2 级、攻击力 99 升一级后，攻击力是多少？',['101','102','100'],1,'先变成 3 级，再加上新的等级，所以是 99 + 3 = 102。'],
+ ['升级命令漏发 UPDATE_PLAYER_INFO，会怎样？',['数据变了，面板仍显示旧值','数据也不会变','只有主面板自动刷新'],0,'Text 保存的是写入时的文字。两个中介者要等刷新通知才能重写它。'],
+ ['为什么刷新通知没有注册命令，两个面板仍会更新？',['每个面板都在 Update() 查数据','两个中介者都订阅了这条通知','Proxy 直接修改了两个面板'],1,'注册命令和订阅通知是两回事。中介者可以独立响应通知。'],
+ ['关闭角色面板再打开，什么会被复用？',['原来的 GameObject','上次的关闭命令','角色中介者'],2,'关闭时只销毁面板并清空 ViewComponent，中介者仍然注册着。重新打开后 SetView 会绑定新面板。']
+];
+function ask(){
+ const [title,options,answer,why]=quiz[question];
+ openCard('随堂小测 · '+(question+1)+' / '+quiz.length,`<h3>${title}</h3><div class="options">${options.map((t,i)=>`<button class="btn">${'ABC'[i]}　${t}</button>`).join('')}</div><div id="feedback" aria-live="polite"></div>`);
+ const all=document.querySelectorAll('.options button');
+ all.forEach((b,i)=>b.onclick=()=>{
+ const right=i===answer;
+ if(right)score++;else b.classList.add('no');
+ all[answer].classList.add('yes');all.forEach(btn=>btn.disabled=true);
+ const last=question===quiz.length-1;
+ $('feedback').innerHTML=`<p class="note"><b>${right?'答对了！':'正确选项是 '+ 'ABC'[answer]+'。'}</b>${why}</p>${last?'<h3>答对 '+score+' / '+quiz.length+' 题</h3>':''}<button class="btn primary" id="more">${last?'再测一次':'下一题'} →</button>`;
+ $('more').onclick=()=>{if(last){question=0;score=0}else question++;ask()};
+ });
+}
+$('test').onclick=()=>{question=0;score=0;ask()};
+start(2);
+</script>
+</body>
+</html>

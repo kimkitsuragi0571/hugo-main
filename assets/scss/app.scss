@@ -315,6 +315,20 @@ body {
 }
 .app-main .article-content blockquote p{margin:0;}
 
+.puremvc-town {
+  margin: 1em 7px 2em 3px;
+  text-align: right;
+  font-size: 14px;
+}
+.puremvc-town iframe {
+  display: block;
+  margin-top: 12px;
+  background: #fff6de;
+  border: 0;
+  outline: var(--rule);
+  box-shadow: 4px 4px 0 3px var(--ink);
+}
+
 /* 代码块:淡灰色 */
 .app-main .article-content .highlight{
   background:#f4f5f7 !important;border:1px solid #e9ebef !important;

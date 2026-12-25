@@ -11,6 +11,12 @@ PureMVC 是对经典 MVC 的进一步抽象：**Model / View / Controller 三大
 
 ---
 
+## 互动演示
+
+点击「下一步」，跟着小镇里的角色传递升级通知。留意 Proxy 修改数据后，主面板和角色面板分别在什么时候刷新。
+
+{{< puremvc-town >}}
+
 ## 一、PureMVC 与普通 MVC/MVP 的区别
 
 | 维度 | 普通 MVC | MVP | **PureMVC** |
